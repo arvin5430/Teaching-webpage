@@ -26,12 +26,19 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
 .roster{display:grid;gap:8px;margin:13px 0}.roster .panel{padding:8px 10px;background:#17243b;border:1px solid #506283;border-inline-start:4px solid #ffa6bb;border-radius:12px}.roster .blue{border-inline-start-color:#81dfea}.roster-caption{display:flex;align-items:center;justify-content:space-between;gap:8px}.roster-caption h3,.roster-caption p{margin:0}.roster-caption h3{font-size:15px}.roster-caption p{font-size:12px;color:var(--lobby-muted)}.roster .choices{margin-top:5px;grid-template-columns:repeat(4,minmax(0,1fr))}.roster .choices button{font-size:13px;padding:4px 1px 5px}.roster .owl.anime{width:min(95%,66px);margin:1px auto}.roster .specialty{margin-top:1px;font-size:11px}
 .launch{display:flex;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid #425777;padding-top:12px}.launch>span{font-size:14px;color:var(--lobby-muted);overflow-wrap:anywhere}.launch .primary{min-width:140px;padding:11px 16px;font-size:17px;box-shadow:0 5px 15px #ffca4430;white-space:nowrap}.launch .primary span{margin-left:10px}.lobby-rules,.quiet{color:var(--lobby-muted);font-size:13px;line-height:1.65;margin:8px 0 0}
 @media(max-width:900px){.lobby{grid-template-columns:1fr}.word-cards{max-height:330px}.roster{grid-template-columns:1fr 1fr}.roster-caption{flex-wrap:wrap}}
-@media(max-width:490px){main{padding:15px 10px}.lobby-panel{padding:12px}.roster{grid-template-columns:1fr}.card-face{padding:8px!important}.launch{flex-wrap:wrap}.launch .primary{width:100%}}</style>
-<main>
-<header><div><small>東山國小 · 英語練習</small><h1>東山四鷹<span>單字對戰</span></h1></div></header>
+@media(max-width:490px){main{padding:15px 10px}.lobby-panel{padding:12px}.roster{grid-template-columns:1fr}.card-face{padding:8px!important}.launch{flex-wrap:wrap}.launch .primary{width:100%}}.splash{position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto;justify-items:center;min-height:100vh;min-height:100svh;overflow:hidden;background:#101c40;padding:clamp(28px,6vh,82px) 16px clamp(32px,8vh,94px)}.splash-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}.splash:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#07133133 0%,transparent 45%,#050c2280 100%)}.splash-title{text-align:center;align-self:start;text-shadow:0 3px 14px #09152c}.splash-title p{margin:0 0 10px;font-size:clamp(14px,2vw,24px);font-weight:800;color:#f2e7c6;letter-spacing:.2em}.splash-title h1{margin:0;color:#ffdb82;line-height:1.1;font-size:clamp(43px,6.1vw,102px);font-weight:950;letter-spacing:.045em;text-shadow:0 3px #8a410c,0 7px #3d2046,0 10px 30px #000f}.splash-title h1 span{display:block;font-size:.63em;margin-top:.14em;color:#fff5d4;letter-spacing:.19em;text-shadow:0 3px #2e385d,0 7px 18px #000d}.splash-actions .primary{min-width:min(75vw,290px);padding:15px 28px;border:1px solid #ffe8a4;border-radius:13px;font-size:clamp(21px,3vw,34px);background:linear-gradient(155deg,#fff1ae,#ffc453);box-shadow:0 6px 0 #90501f,0 12px 30px #040b22b0}.splash-actions .primary span{padding-left:.3em}.character-panel .roster{grid-template-columns:1fr 1fr;gap:15px;margin:14px 0}.character-panel .roster .owl.anime{width:min(96%,134px)}.character-panel .roster .choices button{font-size:clamp(13px,1.5vw,18px);padding-bottom:8px}.character-panel .roster .panel{padding:13px}.character-panel .specialty{font-size:clamp(11px,1.3vw,14px)}.character-panel .launch>span{margin-right:auto}
+@media(max-width:650px) and (orientation:portrait){.splash{min-height:100svh;grid-template-rows:auto 1fr;align-items:end;padding-top:9svh;background:radial-gradient(ellipse at 50% 16%,#233867,#0c1532 65%)}.splash-art{top:50%;height:auto;transform:translateY(-50%);object-fit:contain}.splash:after{background:none}.splash-title h1{font-size:clamp(42px,10vw,68px)}.splash-actions{padding-bottom:3vh}.character-panel .roster{grid-template-columns:1fr}.character-panel .roster .owl.anime{width:min(96%,100px)}}
+@media(max-height:510px) and (orientation:landscape){.splash{padding-block:16px 22px}.splash-title h1{font-size:clamp(36px,6vw,60px)}.splash-actions .primary{padding-block:8px}}</style>
+<section id="cover" class="splash" aria-label="東山四鷹單字對戰">
+  <img class="splash-art" src="./dongshan-arena-cover.png" alt="" fetchpriority="high">
+  <div class="splash-title"><p>彰化縣東山國小</p><h1>東山四鷹<span>單字對戰</span></h1></div>
+  <div class="splash-actions"><button id="enter" type="button" class="primary">開始對戰 <span aria-hidden="true">→</span></button></div>
+</section>
+<main id="gameMain" hidden>
+<header><div><small>東山國小 · 英語練習</small><h1>東山四鷹<span>單字對戰</span></h1></div><button id="home" type="button">返回封面</button></header>
 <section id="setup" class="lobby">
   <section class="lobby-panel word-panel" aria-labelledby="wordHeading">
-    <div class="panel-heading"><h2 id="wordHeading">選擇詞表</h2><button id="teacher" type="button">自訂詞表</button></div>
+    <div class="panel-heading"><h2 id="wordHeading" tabindex="-1">選擇詞表</h2><button id="teacher" type="button">自訂詞表</button></div>
     <div id="filters" class="filters" aria-label="詞表分類">
       <button type="button" data-group="all" aria-pressed="true">全部</button>
       <button type="button" data-group="school" aria-pressed="false">東山單字本</button>
@@ -42,7 +49,7 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
     <p id="emptyList" class="quiet" hidden>還沒有自訂詞表。可從上方新增，直接貼上 Excel 的英文與中文欄。</p>
   </section>
   <section class="lobby-panel ready-panel" aria-labelledby="readyHeading">
-    <div class="panel-heading"><h2 id="readyHeading">對戰準備</h2></div>
+    <div class="panel-heading"><h2 id="readyHeading">題型與時間</h2></div>
     <fieldset class="settings"><legend>題型</legend>
       <label><input type="radio" name="mode" value="mix" checked><span>中英混合</span></label>
       <label><input type="radio" name="mode" value="en"><span>英文選中文</span></label>
@@ -54,10 +61,14 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
       <label><input type="radio" name="limit" value="10"><span>10 秒</span></label>
       <label><input type="radio" name="limit" value="15" checked><span>15 秒</span></label>
     </fieldset>
-    <div id="players" class="roster"></div>
-    <div class="launch"><span id="chosenList"></span><button class="primary" id="start" type="button">開始對戰 <span aria-hidden="true">→</span></button></div>
+    <div class="launch"><span id="chosenList"></span><button class="primary" id="toRoster" type="button">下一步：選角色 <span aria-hidden="true">→</span></button></div>
     <p class="lobby-rules">雙方各有 900 HP，各自倒數、獨立換題。答對立即攻擊，每第 3 次連對必定爆擊。答錯自扣 120 HP，停留 1.2 秒看正解。血量先歸零者落敗。</p>
   </section>
+</section>
+<section id="characters" class="lobby-panel character-panel" aria-labelledby="characterHeading" hidden>
+  <div class="panel-heading"><h2 id="characterHeading" tabindex="-1">雙方選擇角色</h2></div>
+  <div id="players" class="roster"></div>
+  <div class="launch"><button id="editSetup" type="button">返回設定</button><span id="matchSummary"></span><button class="primary" id="start" type="button">開戰 <span aria-hidden="true">→</span></button></div>
 </section>
 <section id="battle" hidden>
 <div id="arena" class="arena"></div><p class="clock" id="ko" role="status" hidden></p><div id="boards" class="grid"></div>
@@ -137,8 +148,9 @@ function owl(i) {
   return '<span class="owl anime" aria-hidden="true" style="--sprite:'+positions[i]+'"></span>';
 }
 function show(screen) {
-  ['setup','battle','result'].forEach(id => byId(id).hidden = id !== screen);
-  byId('teacher').hidden = screen !== 'setup';
+  byId('gameMain').hidden=screen==='cover';
+  ['cover','setup','characters','battle','result'].forEach(id=>byId(id).hidden=id!==screen);
+  byId('home').hidden=screen!=='setup';
 }
 function selectors() {
   byId('players').innerHTML = keys.map((row,p) => '<article class="panel '+(p?'blue':'pink')+'"><div class="roster-caption"><h3>玩家 '+(p+1)+'</h3><p>答題鍵 '+row.join('　').toUpperCase()+'</p></div><div class="choices">'+names.map((name,i) =>
@@ -397,12 +409,32 @@ byId('pause').onclick=()=>{
   game.players.forEach((_,p)=>renderClock(p,performance.now()));
   byId('pause').textContent=paused?'繼續':'暫停';
 };
+byId('enter').onclick=()=>{
+  show('setup');
+  byId('wordHeading').focus();
+};
+byId('home').onclick=()=>{
+  show('cover');
+  byId('enter').focus();
+};
+byId('toRoster').onclick=()=>{
+  const mode=document.querySelector('[name=mode]:checked').nextElementSibling.textContent;
+  const seconds=document.querySelector('[name=limit]:checked').nextElementSibling.textContent;
+  byId('matchSummary').textContent=allLists()[listIndex].name+' · '+mode+' · '+seconds;
+  show('characters');
+  byId('characterHeading').focus();
+};
+byId('editSetup').onclick=()=>{
+  show('setup');
+  byId('toRoster').focus();
+};
 byId('start').onclick=begin;
 byId('again').onclick=begin;
 byId('back').onclick=byId('quit').onclick=()=>{
   clearInterval(interval);
   clearTimeout(resultTimer);
-  show('setup');
+  show('characters');
+  byId('characterHeading').focus();
 };
 byId('teacher').onclick=()=>{
   byId('customName').value=custom?.name??'';
