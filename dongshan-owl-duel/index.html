@@ -62,7 +62,7 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
       <label><input type="radio" name="limit" value="15" checked><span>15 秒</span></label>
     </fieldset>
     <div class="launch"><span id="chosenList"></span><button class="primary" id="toRoster" type="button">下一步：選角色 <span aria-hidden="true">→</span></button></div>
-    <p class="lobby-rules">雙方各有 1000 HP。答對扣對手 50 HP。每連錯 3 題自扣 80 HP。答錯或逾時會中斷連擊，顯示正解 1.2 秒後換題。逾時不扣血。</p>
+    <p class="lobby-rules">雙方各有 1000 HP。答對扣對手 50 HP。連對第 3、5、10 題額外扣對手 30、50、100 HP。每連錯 3 題自扣 80 HP。答錯或逾時會中斷連擊，顯示正解 1.2 秒後換題。逾時不扣血。</p>
   </section>
 </section>
 <section id="characters" class="lobby-panel character-panel" aria-labelledby="characterHeading" hidden>
@@ -101,6 +101,11 @@ const themes = [
 const selected = [0,1];
 const maxHp=1000;
 const attackDamage=50;
+const comboBonuses=new Map([[3,30],[5,50],[10,100]]);
+function getAttack(combo){
+  const bonus=comboBonuses.get(combo)??0;
+  return {damage:attackDamage+bonus,bonus};
+}
 const wrongDamage=80;
 const wrongThreshold=3;
 const wrongPause=1200;
@@ -314,11 +319,11 @@ function resolveQuestion(p,i,now){
     player.score++;
     player.combo++;
     player.wrongStreak=0;
-    const comboHit=player.combo%3===0;
-    const applied=Math.min(opponent.hp,attackDamage);
+    const {damage,bonus}=getAttack(player.combo);
+    const applied=Math.min(opponent.hp,damage);
     opponent.hp-=applied;
-    animateHit(p,applied,comboHit);
-    feedback=(comboHit?'連擊！':'命中！')+' 對手 −'+applied+' HP';
+    animateHit(p,applied,bonus>0);
+    feedback=(bonus?'連對 '+player.combo+' 題，傷害加 '+bonus+'！':'命中！')+' 對手 −'+applied+' HP';
   }else{
     player.combo=0;
     player.missed.set(target.join('\u0000'),target);
