@@ -53,6 +53,14 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
   100%{transform:translateX(-50%);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.arena-sprites .avatar.charging .owl.anime,.arena-sprites .avatar.charging::after{animation:none}.arena-sprites .avatar.charging::after{display:none}}
+.character-panel .roster .hero-preview{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;isolation:isolate;overflow:hidden;min-height:clamp(236px,34vw,420px);margin:10px 0;border:1px solid #526684;border-radius:15px;background:radial-gradient(ellipse at 50% 56%,color-mix(in srgb,var(--hero-color),#293654 62%),#1a2742 67%,#141f34);text-align:center}
+.character-panel .roster .hero-preview::before,.character-panel .roster .hero-preview::after{content:"";position:absolute;z-index:-1;pointer-events:none}.character-panel .roster .hero-preview::before{inset:0;background:repeating-linear-gradient(133deg,transparent 0 44px,#d4e1ff13 45px,transparent 48px 75px);mask-image:linear-gradient(135deg,#000,transparent 65%)}.character-panel .roster .hero-preview::after{width:62%;height:15%;bottom:15%;border:1px solid var(--hero-color);opacity:.4;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--hero-color),transparent 65%),transparent 70%);box-shadow:0 0 22px var(--hero-color)}
+.character-panel .roster .hero-preview .owl.anime{width:min(88%,clamp(210px,29vw,364px));margin:7px 0 0;filter:drop-shadow(0 12px 9px #0b1123aa);animation:preview-enter 220ms ease-out both}
+.preview-caption{align-self:end;display:flex;gap:10px;align-items:baseline;justify-content:center;flex-wrap:wrap;padding:2px 8px 12px}.preview-caption strong{font-size:clamp(23px,3vw,39px);line-height:1.12;color:#fff9e8}.preview-caption span{color:#dce9ff;font-size:clamp(12px,1.4vw,17px);font-weight:750}
+.character-panel .roster .choices .owl.anime{width:min(94%,79px)}
+@keyframes preview-enter{from{opacity:.75;transform:translateY(6px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:650px){.character-panel .roster .hero-preview{min-height:190px;margin:6px 0}.character-panel .roster .hero-preview .owl.anime{width:min(98%,250px);margin-top:3px}.preview-caption{gap:3px 6px;padding-bottom:6px}.preview-caption strong{font-size:22px}.character-panel .roster .choices .owl.anime{width:min(94%,45px)}}
+@media(prefers-reduced-motion:reduce){.character-panel .roster .hero-preview .owl.anime{animation:none}}
 </style>
 <section id="cover" class="splash" aria-label="東山四鷹單字對戰">
   <img class="splash-art" src="./dongshan-arena-cover.png" alt="" fetchpriority="high">
@@ -204,9 +212,16 @@ function show(screen) {
   ['cover','setup','characters','battle','result'].forEach(id=>byId(id).hidden=id!==screen);
   byId('home').hidden=screen!=='setup';
 }
+function renderPreview(player){
+  const index=selected[player];
+  const preview=byId('preview-'+player);
+  preview.style.setProperty('--hero-color',coats[index]);
+  preview.innerHTML=owl(index)+'<div class="preview-caption"><strong>'+names[index]+'</strong><span>'+specialties[index]+'</span></div>';
+}
 function selectors() {
-  byId('players').innerHTML = keys.map((row,p) => '<article class="panel '+(p?'blue':'pink')+'"><div class="roster-caption"><h3>玩家 '+(p+1)+'</h3><p>答題鍵 '+row.join('　').toUpperCase()+'</p></div><div class="choices">'+names.map((name,i) =>
+  byId('players').innerHTML = keys.map((row,p) => '<article class="panel '+(p?'blue':'pink')+'"><div class="roster-caption"><h3>玩家 '+(p+1)+'</h3><p>答題鍵 '+row.join('　').toUpperCase()+'</p></div><div class="hero-preview" id="preview-'+p+'" aria-live="polite"></div><div class="choices">'+names.map((name,i) =>
     '<button style="--tone:'+coats[i]+'" aria-pressed="'+(selected[p]===i)+'" data-player="'+p+'" data-owl="'+i+'">'+owl(i)+name+'<small class="specialty">'+specialties[i]+'</small></button>').join('')+'</div></article>').join('');
+  selected.forEach((_,player)=>renderPreview(player));
 }
 let listIndex=0;
 let listGroup='all';
@@ -434,6 +449,7 @@ byId('players').onclick=event=>{
   if(!button) return;
   const {player,owl}=button.dataset;
   selected[player]=Number(owl);
+  renderPreview(Number(player));
   button.parentElement.querySelectorAll('button').forEach(option=>option.setAttribute('aria-pressed',option===button));
 };
 document.addEventListener('keydown',event=>{
