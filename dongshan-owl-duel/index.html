@@ -12,7 +12,7 @@ header small{color:#ffe483}.rules{margin:0 0 16px;color:#cbdaf2}.arena{position:
 .arena-top{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;padding:14px 18px 0;align-items:center}.versus{font-weight:950;font-style:italic;color:#ffe48f;font-size:clamp(22px,5vw,44px);text-shadow:0 3px #5c3b31}.fighter{text-align:center;min-width:0}.fighter-name{font-weight:850;font-size:clamp(14px,2.4vw,21px)}.hp-meter{height:15px;margin:6px 0;border:1px solid #e4eaff86;background:#121b2b;border-radius:99px;overflow:hidden}.hp-fill{display:block;height:100%;background:linear-gradient(90deg,#ed507b,#ffb287);transition:width .28s ease}.fighter:last-child .hp-fill{background:linear-gradient(90deg,#49beab,#89edec)}.hp-text{font-size:13px;font-weight:750}.combo{font-size:13px;font-weight:800;color:#ffd86a}.arena-sprites{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:112px}.avatar{position:relative;display:grid;justify-items:center;min-width:0}.avatar .owl{transform:scale(1.6);margin:22px auto 24px;filter:drop-shadow(0 11px 9px #070c26aa);animation:bob 2.2s ease-in-out infinite}.avatar:nth-child(2) .owl{animation-delay:-1s}.burst{position:absolute;z-index:1;top:6px;font-size:clamp(16px,3vw,28px);font-weight:950;color:#ffb5c6;text-shadow:0 2px 4px #0d142b;pointer-events:none;opacity:0}.burst.critical{color:#ffe078}.burst.pop{animation:pop .85s ease-out forwards}.avatar.strike .owl{animation:dash .32s ease-out forwards}.avatar:nth-child(2).strike .owl{--dash:-38px}.avatar.hit .owl{animation:shake .33s ease-out}
 @keyframes bob{50%{transform:translateY(-5px) scale(1.6)}}@keyframes dash{45%{transform:translateX(var(--dash,38px)) scale(1.8);filter:brightness(1.5)}}@keyframes shake{25%,75%{transform:translateX(5px) rotate(8deg) scale(1.6);filter:brightness(1.85)}50%{transform:translateX(-5px) rotate(-8deg) scale(1.6)}}@keyframes pop{10%,60%{opacity:1}100%{opacity:0;transform:translateY(-25px)}}
 @media(prefers-reduced-motion:reduce){.avatar .owl,.avatar.strike .owl,.avatar.hit .owl{animation:none}.burst.pop{animation:none;opacity:1}.hp-fill{transition:none}}
-</style>
+.player-clock{color:#d2e5ff;font-weight:800}.player-clock.urgent{color:#ff9db9}.owl.anime{width:min(100%,94px);height:auto;aspect-ratio:1261/1247;border-radius:0;box-shadow:none;background:transparent url("./owl-fighters.png") var(--sprite) / 200% 200% no-repeat}.owl.anime:before,.owl.anime:after{display:none}.choices button{border:1px solid #7394bd59;padding:7px 2px 10px;background:radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--tone),#263652 65%),#273858 80%)}.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffdc70,0 0 12px #ffda6b39}.avatar .owl.anime{width:clamp(80px,15vw,158px);margin:8px auto 18px;transform:none;animation:anime-idle 2.2s ease-in-out infinite}.avatar.strike .owl.anime{animation:anime-dash .34s ease-out}.avatar.hit .owl.anime{animation:anime-hit .34s ease-out}.burst{top:25%;font-size:clamp(20px,4vw,34px);color:#fff1ad;text-shadow:0 2px 3px #11162a,0 0 12px #ef663b}.arena-sprites{min-height:0}.feedback{min-height:2.5em}@keyframes anime-idle{50%{transform:translateY(-5px)}}@keyframes anime-dash{48%{transform:translateX(var(--dash,38px)) scale(1.12);filter:brightness(1.35)}}@keyframes anime-hit{25%,75%{transform:translateX(8px) rotate(6deg);filter:brightness(1.85)}50%{transform:translateX(-7px) rotate(-6deg)}}@media(prefers-reduced-motion:reduce){.avatar .owl.anime,.avatar.strike .owl.anime,.avatar.hit .owl.anime{animation:none}}</style>
 <main>
 <header><div><small>東山國小 · 英語練習</small><h1>東山四鷹單字對戰</h1></div><button id="teacher">自訂詞表</button></header>
 <section id="setup">
@@ -20,12 +20,12 @@ header small{color:#ffe483}.rules{margin:0 0 16px;color:#cbdaf2}.arena{position:
 <div class="panel setup">
 <label>詞表<select id="list"></select></label>
 <label>題型<select id="mode"><option value="mix">中英混合</option><option value="en">英文選中文</option><option value="zh">中文選英文</option></select></label>
-<label>每輪時間<select id="limit"><option value="15">15 秒</option><option value="8">8 秒</option><option value="0">不限時</option></select></label>
+<label>每輪時間<select id="limit"><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option><option value="15" selected>15 秒</option></select></label>
 <button class="primary" id="start">開始對戰</button>
-</div><p class="rules" style="margin-top:14px">雙方各有 900 HP。答對立刻攻擊，答錯或逾時會中斷連擊，每第 3 次連對必定爆擊。血量歸零時打完本輪，最多 20 輪。</p></section>
+</div><p class="rules" style="margin-top:14px">雙方各有 900 HP，各自倒數、獨立換題。答對立即攻擊，每第 3 次連對必定爆擊，血量先歸零者落敗。</p></section>
 <section id="battle" hidden>
-<div id="arena" class="arena"></div><div class="clock" id="clock"></div><div id="boards" class="grid"></div>
-<div class="controls"><button id="advance" hidden>下一輪</button><button id="pause">暫停</button><button id="quit">返回選角</button></div>
+<div id="arena" class="arena"></div><p class="clock" id="ko" role="status" hidden></p><div id="boards" class="grid"></div>
+<div class="controls"><button id="pause">暫停</button><button id="quit">返回選角</button></div>
 </section>
 <section id="result" hidden>
 <h2 id="winner"></h2><div id="review" class="grid"></div>
@@ -48,12 +48,11 @@ const schoolVocabulary = [["ant","螞蟻"],["ice cream","冰淇淋"],["kite","�
 const themes = [
   ...schoolGrades.map((pairs,index)=>({name:'Grade '+(index+1),pairs})),
   {name:'東山國小單字本全部',pairs:schoolVocabulary},
-  {name:'校園文具', pairs:[['pencil','鉛筆'],['ruler','尺'],['eraser','橡皮擦'],['book','書'],['desk','書桌'],['chair','椅子'],['backpack','背包'],['scissors','剪刀']]},
-  {name:'動物', pairs:[['owl','貓頭鷹'],['cat','貓'],['dog','狗'],['rabbit','兔子'],['duck','鴨子'],['turtle','烏龜'],['frog','青蛙'],['bear','熊']]}
+  ...[{"name":"動物","pairs":[["owl","貓頭鷹"],["cat","貓"],["dog","狗"],["rabbit","兔子"],["duck","鴨子"],["turtle","烏龜"],["frog","青蛙"],["bear","熊"],["lion","獅子"],["tiger","老虎"],["elephant","大象"],["monkey","猴子"],["zebra","斑馬"],["giraffe","長頸鹿"],["penguin","企鵝"],["dolphin","海豚"]]},{"name":"顏色和數字","pairs":[["red","紅色"],["orange","橘色"],["yellow","黃色"],["green","綠色"],["blue","藍色"],["purple","紫色"],["black","黑色"],["white","白色"],["one","一"],["two","二"],["three","三"],["four","四"],["five","五"],["six","六"],["seven","七"],["eight","八"]]},{"name":"水果和食物","pairs":[["apple","蘋果"],["banana","香蕉"],["grape","葡萄"],["watermelon","西瓜"],["pineapple","鳳梨"],["mango","芒果"],["pear","梨子"],["peach","水蜜桃"],["rice","白飯"],["bread","麵包"],["noodles","麵條"],["egg","蛋"],["cheese","起司"],["salad","沙拉"],["sandwich","三明治"],["ice cream","冰淇淋"]]},{"name":"學校和文具","pairs":[["pencil","鉛筆"],["ruler","尺"],["eraser","橡皮擦"],["book","書"],["desk","書桌"],["chair","椅子"],["backpack","背包"],["scissors","剪刀"],["notebook","筆記本"],["crayon","蠟筆"],["marker","麥克筆"],["glue","膠水"],["classroom","教室"],["library","圖書館"],["playground","操場"],["teacher","老師"]]},{"name":"身體和家人","pairs":[["head","頭"],["eye","眼睛"],["ear","耳朵"],["nose","鼻子"],["mouth","嘴巴"],["hand","手"],["arm","手臂"],["leg","腿"],["foot","腳"],["finger","手指"],["mother","媽媽"],["father","爸爸"],["sister","姊妹"],["brother","兄弟"],["grandmother","祖母"],["grandfather","祖父"]]},{"name":"大自然","pairs":[["sun","太陽"],["moon","月亮"],["star","星星"],["cloud","雲"],["rain","雨"],["snow","雪"],["wind","風"],["tree","樹"],["flower","花"],["leaf","葉子"],["river","河流"],["lake","湖泊"],["ocean","海洋"],["mountain","山"],["forest","森林"],["rainbow","彩虹"]]},{"name":"頻率副詞和日常","pairs":[["always","總是"],["usually","通常"],["often","經常"],["sometimes","有時"],["rarely","很少"],["never","從不"],["get up","起床"],["brush my teeth","刷牙"],["wash my face","洗臉"],["have breakfast","吃早餐"],["go to school","上學"],["do my homework","寫作業"],["have lunch","吃午餐"],["go home","回家"],["take a shower","洗澡"],["go to bed","上床睡覺"],["every day","每天"],["once a week","每週一次"]]},{"name":"常用動詞片語","pairs":[["look for","尋找"],["look at","看著"],["listen to","聆聽"],["turn on","打開電源"],["turn off","關閉電源"],["pick up","撿起"],["put down","放下"],["take out","取出"],["put away","收好"],["wait for","等候"],["ask for","請求"],["take care of","照顧"],["find out","查明"],["clean up","清理"],["give back","歸還"],["try on","試穿"]]},{"name":"常用形容詞","pairs":[["happy","開心的"],["sad","難過的"],["angry","生氣的"],["tired","疲倦的"],["hungry","肚子餓的"],["thirsty","口渴的"],["quiet","安靜的"],["noisy","吵鬧的"],["kind","親切的"],["brave","勇敢的"],["careful","小心的"],["busy","忙碌的"],["easy","容易的"],["difficult","困難的"],["clean","乾淨的"],["dirty","骯髒的"]]}]
 ];
 const selected = [0,1];
 const maxHp=900;
-const maxRounds=20;
+
 function getAttack(combo){
   const critical=combo%3===0;
   const base=100+Math.min(combo-1,3)*30;
@@ -95,7 +94,8 @@ if (!custom?.name || !Array.isArray(custom.pairs) || custom.pairs.length < 4 ||
 let game;
 let interval;
 function owl(i) {
-  return '<span class="owl" aria-hidden="true" style="--coat:'+coats[i]+'"><span class="eyes"><i></i><i></i></span></span>';
+  const positions=['0% 0%','100% 0%','0% 100%','100% 100%'];
+  return '<span class="owl anime" aria-hidden="true" style="--sprite:'+positions[i]+'"></span>';
 }
 function show(screen) {
   ['setup','battle','result'].forEach(id => byId(id).hidden = id !== screen);
@@ -103,7 +103,7 @@ function show(screen) {
 }
 function selectors() {
   byId('players').innerHTML = keys.map((row,p) => '<article class="panel '+(p?'blue':'pink')+'"><h2>玩家 '+(p+1)+'</h2><p>答題鍵 '+row.join('　').toUpperCase()+'</p><div class="choices">'+names.map((name,i) =>
-    '<button aria-pressed="'+(selected[p]===i)+'" data-player="'+p+'" data-owl="'+i+'">'+owl(i)+name+'</button>').join('')+'</div></article>').join('');
+    '<button style="--tone:'+coats[i]+'" aria-pressed="'+(selected[p]===i)+'" data-player="'+p+'" data-owl="'+i+'">'+owl(i)+name+'</button>').join('')+'</div></article>').join('');
 }
 function lists(useCustom=false) {
   byId('list').replaceChildren(...[...themes,...(custom?[custom]:[])].map((list,i)=>new Option(list.name+'（'+list.pairs.length+'）',i)));
@@ -117,140 +117,136 @@ function shuffle(items) {
   }
   return result;
 }
+let resultTimer;
+const wordKey=word=>word.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
+
 function begin(){
   clearInterval(interval);
+  clearTimeout(resultTimer);
   const words=[...themes,custom][Number(byId('list').value)].pairs;
-  game={words, deck:[], last:null, round:0, mode:byId('mode').value, limit:Number(byId('limit').value),
-    players:selected.map(owlIndex=>({owlIndex,score:0,hp:maxHp,combo:0,missed:new Map(),choice:null}))};
+  game={words, mode:byId('mode').value, limit:Number(byId('limit').value)*1000,
+    pausedAt:null, ended:false, players:selected.map(owlIndex=>({
+      owlIndex,score:0,hp:maxHp,combo:0,missed:new Map(),deck:[],last:null,number:0,answered:0
+    }))};
   show('battle');
   renderArena();
-  next();
+  byId('ko').hidden=true;
+  byId('pause').disabled=false;
+  byId('pause').textContent='暫停';
+  byId('boards').innerHTML=game.players.map((player,p)=>'<article class="panel '+(p?'blue':'pink')+'"><div class="hero"><strong>玩家 '+(p+1)+' · '+names[player.owlIndex]+'</strong><span class="score">0 題答對</span></div><p class="player-clock"></p><h2 class="prompt"></h2><div class="answers"></div><p class="feedback" aria-live="polite"></p></article>').join('');
+  const now=performance.now();
+  game.players.forEach((_,p)=>nextQuestion(p,now));
+  interval=setInterval(tick,80);
 }
-function next(){
-  if(game.round && !game.settled) return;
-  if(game.round && isFinalRound()){finish();return;}
-  game.round++;
-  if(!game.deck.length){
-    game.deck=shuffle(game.words);
-    if(game.deck[0]===game.last) game.deck.push(game.deck.shift());
+function nextQuestion(p,now){
+  const player=game.players[p];
+  if(!player.deck.length){
+    player.deck=shuffle(game.words);
+    if(player.deck[0]===player.last) player.deck.push(player.deck.shift());
   }
-  game.target=game.deck.shift();
-  game.last=game.target;
-  game.side=game.mode==='en'?0:game.mode==='zh'?1:(game.round-1)%2;
-  const other=1-game.side;
-  const wordKey=word=>word.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
-  const prompt=wordKey(game.target[game.side]);
-  const seen=new Set(game.words.filter(pair=>wordKey(pair[game.side])===prompt).map(pair=>wordKey(pair[other])));
-  const distractors=[];
+  const target=player.deck.shift();
+  player.last=target;
+  const side=game.mode==='en'?0:game.mode==='zh'?1:player.number%2;
+  player.number++;
+  const other=1-side;
+  const prompt=wordKey(target[side]);
+  const seen=new Set(game.words.filter(pair=>wordKey(pair[side])===prompt).map(pair=>wordKey(pair[other])));
+  const options=[target[other]];
   for(const pair of shuffle(game.words)){
     const key=wordKey(pair[other]);
     if(seen.has(key)) continue;
     seen.add(key);
-    distractors.push(pair);
-    if(distractors.length===3) break;
+    options.push(pair[other]);
+    if(options.length===4) break;
   }
-  game.options=game.players.map(()=>shuffle([game.target,...distractors]).map(pair=>pair[other]));
-  game.players.forEach(player=>{player.choice=null;player.attack=null;});
-  byId('arena').querySelectorAll('.burst').forEach(burst=>burst.classList.remove('pop'));
-  game.settled=false;
-  game.paused=false;
-  game.remaining=game.limit*1000;
-  byId('boards').innerHTML=game.players.map((player,p)=>'<article class="panel '+(p?'blue':'pink')+'"><div class="hero">'+owl(player.owlIndex)+'<strong>玩家 '+(p+1)+' · '+names[player.owlIndex]+'</strong><span class="score">'+player.score+' 題答對</span></div><h2 class="prompt"></h2><div class="answers"></div><p class="feedback" aria-live="polite"></p></article>').join('');
-  Array.from(byId('boards').children).forEach((board,p)=>{
-    board.querySelector('.prompt').textContent=game.target[game.side];
-    game.options[p].forEach((word,i)=>{
-      const button=document.createElement('button');
-      const key=document.createElement('b');
-      key.textContent=keys[p][i].toUpperCase();
-      button.append(key,document.createTextNode(word));
-      button.onclick=()=>answer(p,i);
-      board.querySelector('.answers').append(button);
-    });
-  });
-  byId('advance').hidden=true;
-  byId('pause').hidden=!game.limit;
-  byId('pause').textContent='暫停';
-  clock();
-  resumeTimer();
+  const question={target,side,options:shuffle(options),deadline:now+game.limit};
+  player.question=question;
+  const board=byId('boards').children[p];
+  board.querySelector('.prompt').textContent=target[side];
+  board.querySelector('.answers').replaceChildren(...question.options.map((word,i)=>{
+    const button=document.createElement('button');
+    const key=document.createElement('b');
+    key.textContent=keys[p][i].toUpperCase();
+    button.append(key,document.createTextNode(word));
+    button.onclick=()=>answer(p,i,question);
+    return button;
+  }));
+  renderClock(p,now);
 }
-function clock(){
-  byId('clock').textContent='第 '+game.round+' / '+maxRounds+' 輪 · '+(game.paused?'已暫停':game.limit?Math.ceil(game.remaining/1000)+' 秒':'不限時');
-}
-function resumeTimer(){
-  if(!game.limit) return;
-  game.deadline=performance.now()+game.remaining;
-  interval=setInterval(()=>{
-    game.remaining=Math.max(0,game.deadline-performance.now());
-    clock();
-    if(game.remaining===0) settle();
-  },100);
-}
-function answer(p,i){
-  if(!game||game.settled||game.paused||game.players[p].choice!==null) return;
-  if(game.limit && performance.now()>=game.deadline){game.remaining=0;clock();settle();return;}
+function renderClock(p,now){
   const player=game.players[p];
-  player.choice=i;
-  if(game.options[p][i]===game.target[1-game.side]){
+  const seconds=Math.max(0,Math.ceil((player.question.deadline-now)/1000));
+  const clock=byId('boards').children[p].querySelector('.player-clock');
+  clock.textContent='第 '+player.number+' 題 · '+(game.pausedAt===null?'':'已暫停 · ')+seconds+' 秒';
+  clock.classList.toggle('urgent',seconds<=2);
+}
+function tick(){
+  if(game.ended||game.pausedAt!==null) return;
+  const now=performance.now();
+  game.players.forEach((player,p)=>{
+    if(now>=player.question.deadline) resolveQuestion(p,null,now);
+    else renderClock(p,now);
+  });
+}
+function answer(p,i,expected){
+  if(!game||game.ended||game.pausedAt!==null||byId('battle').hidden) return;
+  const question=game.players[p].question;
+  if(expected&&expected!==question) return;
+  const now=performance.now();
+  if(now>=question.deadline){resolveQuestion(p,null,now);return;}
+  if(i<question.options.length) resolveQuestion(p,i,now);
+}
+function resolveQuestion(p,i,now){
+  const player=game.players[p];
+  const {target,side,options}=player.question;
+  const correct=target[1-side];
+  const opponent=game.players[1-p];
+  const board=byId('boards').children[p];
+  player.answered++;
+  let feedback;
+  if(i!==null&&options[i]===correct){
     player.score++;
     player.combo++;
-    player.attack=getAttack(player.combo);
-    const opponent=game.players[1-p];
-    opponent.hp=Math.max(0,opponent.hp-player.attack.damage);
-    animateHit(p,player.attack.damage,player.attack.critical);
+    const {damage,critical}=getAttack(player.combo);
+    const applied=Math.min(opponent.hp,damage);
+    opponent.hp-=applied;
+    animateHit(p,applied,critical);
+    feedback=(critical?'爆擊！':'命中！')+' 對手 −'+applied+' HP';
   }else{
     player.combo=0;
+    player.missed.set(target.join('\u0000'),target);
+    feedback=(i===null?'時間到':'答錯了')+'。'+target[side]+' → '+correct;
   }
   updateArena();
-  const board=byId('boards').children[p];
-  board.querySelectorAll('button').forEach(button=>button.disabled=true);
   board.querySelector('.score').textContent=player.score+' 題答對';
-  board.querySelector('.feedback').textContent=player.attack
-    ? (player.attack.critical?'爆擊！':'命中！')+' 對手 −'+player.attack.damage+' HP'
-    : '已作答，等待本輪結束。';
-  if(game.players.every(player=>player.choice!==null)) settle();
-}
-function settle(){
-  clearInterval(interval);
-  game.settled=true;
-  const correct=game.target[1-game.side];
-  game.players.forEach((player,p)=>{
-    const board=byId('boards').children[p];
-    const right=game.options[p][player.choice]===correct;
-    if(!right){
-      player.combo=0;
-      player.missed.set(game.target[0],game.target[1]);
-    }
-    board.querySelector('.score').textContent=player.score+' 題答對';
-    board.querySelectorAll('button').forEach((button,i)=>{
-      button.disabled=true;
-      if(game.options[p][i]===correct) button.classList.add('correct');
-      else if(i===player.choice) button.classList.add('wrong');
-    });
-    board.querySelector('.feedback').textContent=right?(player.attack.critical?'爆擊！':'命中！')+' 對手 −'+player.attack.damage+' HP':(player.choice===null?'時間到':'答錯了')+'。正解：'+correct;
-  });
-  updateArena();
-  byId('pause').hidden=true;
-  byId('advance').textContent=isFinalRound()?'看結果':'下一輪';
-  byId('advance').hidden=false;
-}
-function isFinalRound(){
-  return game.round>=maxRounds || game.players.some(player=>player.hp===0);
+  board.querySelector('.feedback').textContent=feedback;
+  if(opponent.hp===0){
+    game.ended=true;
+    clearInterval(interval);
+    byId('pause').disabled=true;
+    byId('boards').querySelectorAll('button').forEach(button=>button.disabled=true);
+    byId('ko').textContent='玩家 '+(p+1)+' 擊倒對手！';
+    byId('ko').hidden=false;
+    resultTimer=setTimeout(finish,700);
+    return;
+  }
+  nextQuestion(p,now);
 }
 function finish(){
-  const [a,b]=game.players.map(player=>player.hp);
-  byId('winner').textContent=a===b?'平手！兩位都完成了挑戰':'玩家 '+(a>b?1:2)+' 獲勝！';
+  const winner=game.players.findIndex(player=>player.hp>0)+1;
+  byId('winner').textContent='玩家 '+winner+' 獲勝！';
   byId('review').replaceChildren(...game.players.map((player,p)=>{
     const section=document.createElement('article');
     section.className='panel '+(p?'blue':'pink');
-    section.innerHTML='<h3>玩家 '+(p+1)+' · '+player.hp+' HP · 答對 '+player.score+' / '+game.round+' 題</h3><p>錯題複習</p>';
+    section.innerHTML='<h3>玩家 '+(p+1)+' · '+player.hp+' HP · 答對 '+player.score+' / '+player.answered+' 題</h3><p>錯題複習</p>';
     const list=document.createElement('ul');
-    for(const [english,chinese] of player.missed){
+    for(const [english,chinese] of player.missed.values()){
       const item=document.createElement('li');
       item.textContent=english+' — '+chinese;
       list.append(item);
     }
     if(list.children.length) section.append(list);
-    else section.append('全答對！');
+    else section.append(player.answered?'全答對！':'本場尚未作答。');
     return section;
   }));
   show('result');
@@ -270,26 +266,27 @@ document.addEventListener('keydown',event=>{
   });
 });
 byId('pause').onclick=()=>{
-  if(game.paused){
-    game.paused=false;
-    Array.from(byId('boards').children).forEach((board,p)=>{
-      if(game.players[p].choice===null) board.querySelectorAll('button').forEach(button=>button.disabled=false);
-    });
-    resumeTimer();
+  if(game.ended) return;
+  if(game.pausedAt===null){
+    tick();
+    game.pausedAt=performance.now();
   }else{
-    clearInterval(interval);
-    game.remaining=Math.max(0,game.deadline-performance.now());
-    if(!game.remaining){clock();settle();return;}
-    game.paused=true;
-    byId('boards').querySelectorAll('button').forEach(button=>button.disabled=true);
+    const now=performance.now();
+    game.players.forEach(player=>player.question.deadline+=now-game.pausedAt);
+    game.pausedAt=null;
   }
-  byId('pause').textContent=game.paused?'繼續':'暫停';
-  clock();
+  const paused=game.pausedAt!==null;
+  byId('boards').querySelectorAll('button').forEach(button=>button.disabled=paused);
+  game.players.forEach((_,p)=>renderClock(p,performance.now()));
+  byId('pause').textContent=paused?'繼續':'暫停';
 };
 byId('start').onclick=begin;
 byId('again').onclick=begin;
-byId('advance').onclick=next;
-byId('back').onclick=byId('quit').onclick=()=>{clearInterval(interval);show('setup');};
+byId('back').onclick=byId('quit').onclick=()=>{
+  clearInterval(interval);
+  clearTimeout(resultTimer);
+  show('setup');
+};
 byId('teacher').onclick=()=>{
   byId('customName').value=custom?.name??'';
   byId('customRows').value=custom?.pairs.map(pair=>pair.join('\t')).join('\n')??'';
@@ -310,7 +307,7 @@ byId('wordsForm').onsubmit=event=>{
     status.textContent='請填寫詞表名稱，並確認每列都有英文和中文。';
     return;
   }
-  if(pairs.length<4||[0,1].some(i=>new Set(pairs.map(pair=>pair[i].toLowerCase())).size!==pairs.length)){
+  if(pairs.length<4||[0,1].some(i=>new Set(pairs.map(pair=>wordKey(pair[i]))).size!==pairs.length)){
     status.textContent='請輸入至少 4 組單字，英文和中文欄各自不可重複。';
     return;
   }
