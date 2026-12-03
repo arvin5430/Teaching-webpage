@@ -28,7 +28,32 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
 @media(max-width:900px){.lobby{grid-template-columns:1fr}.word-cards{max-height:330px}.roster{grid-template-columns:1fr 1fr}.roster-caption{flex-wrap:wrap}}
 @media(max-width:490px){main{padding:15px 10px}.lobby-panel{padding:12px}.roster{grid-template-columns:1fr}.card-face{padding:8px!important}.launch{flex-wrap:wrap}.launch .primary{width:100%}}.splash{position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto;justify-items:center;min-height:100vh;min-height:100svh;overflow:hidden;background:#101c40;padding:clamp(28px,6vh,82px) 16px clamp(32px,8vh,94px)}.splash-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}.splash:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#07133133 0%,transparent 45%,#050c2280 100%)}.splash-title{text-align:center;align-self:start;text-shadow:0 3px 14px #09152c}.splash-title p{margin:0 0 10px;font-size:clamp(14px,2vw,24px);font-weight:800;color:#f2e7c6;letter-spacing:.2em}.splash-title h1{margin:0;color:#ffdb82;line-height:1.1;font-size:clamp(43px,6.1vw,102px);font-weight:950;letter-spacing:.045em;text-shadow:0 3px #8a410c,0 7px #3d2046,0 10px 30px #000f}.splash-title h1 span{display:block;font-size:.63em;margin-top:.14em;color:#fff5d4;letter-spacing:.19em;text-shadow:0 3px #2e385d,0 7px 18px #000d}.splash-actions .primary{min-width:min(75vw,290px);padding:15px 28px;border:1px solid #ffe8a4;border-radius:13px;font-size:clamp(21px,3vw,34px);background:linear-gradient(155deg,#fff1ae,#ffc453);box-shadow:0 6px 0 #90501f,0 12px 30px #040b22b0}.splash-actions .primary span{padding-left:.3em}.character-panel .roster{grid-template-columns:1fr 1fr;gap:15px;margin:14px 0}.character-panel .roster .owl.anime{width:min(96%,134px)}.character-panel .roster .choices button{font-size:clamp(13px,1.5vw,18px);padding-bottom:8px}.character-panel .roster .panel{padding:13px}.character-panel .specialty{font-size:clamp(11px,1.3vw,14px)}.character-panel .launch>span{margin-right:auto}
 @media(max-width:650px) and (orientation:portrait){.splash{min-height:100svh;grid-template-rows:auto 1fr;align-items:end;padding-top:9svh;background:radial-gradient(ellipse at 50% 16%,#233867,#0c1532 65%)}.splash-art{top:50%;height:auto;transform:translateY(-50%);object-fit:contain}.splash:after{background:none}.splash-title h1{font-size:clamp(42px,10vw,68px)}.splash-actions{padding-bottom:3vh}.character-panel .roster{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.character-panel .roster .panel{padding:7px}.character-panel .roster .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.character-panel .roster .owl.anime{width:min(96%,80px)}.character-panel .roster .choices button{font-size:12px}.character-panel .specialty{font-size:10px}}
-@media(max-height:510px) and (orientation:landscape){.splash{padding-block:16px 22px}.splash-title h1{font-size:clamp(36px,6vw,60px)}.splash-actions .primary{padding-block:8px}}</style>
+@media(max-height:510px) and (orientation:landscape){.splash{padding-block:16px 22px}.splash-title h1{font-size:clamp(36px,6vw,60px)}.splash-actions .primary{padding-block:8px}}.arena-sprites .avatar.charging{z-index:2}
+.arena-sprites .avatar.charging .owl.anime{animation:owl-rush 620ms linear both}
+.arena-sprites .avatar.charging::after{content:"";width:clamp(40px,9vw,125px);height:7px;position:absolute;left:50%;top:75%;border-radius:50%;background:repeating-linear-gradient(0deg,#ffd98600 0 1px,#ffe5a8a0 2px 3px,#ffd98600 4px 5px);pointer-events:none;animation:rush-trail 620ms ease-out both;z-index:-1}
+@keyframes owl-rush{
+  0%{transform:translateX(0) scale(1)}
+  8%{transform:translateX(calc(var(--rush-distance)*-.045)) translateY(3px) rotate(calc(var(--rush-lean)*-.45)) scale(1.04,.94)}
+  15%{transform:translateX(calc(var(--rush-distance)*.18)) translateY(-9px) rotate(var(--rush-lean)) scale(.96,1.05)}
+  22%{transform:translateX(calc(var(--rush-distance)*.34)) translateY(2px) rotate(var(--rush-lean)) scale(1.03,.96)}
+  29%{transform:translateX(calc(var(--rush-distance)*.55)) translateY(-10px) rotate(var(--rush-lean)) scale(.97,1.06)}
+  35%{transform:translateX(calc(var(--rush-distance)*.76)) translateY(2px) rotate(var(--rush-lean)) scale(1.04,.96)}
+  43.55%{transform:translateX(var(--rush-distance)) translateY(-4px) scale(1.15,1.03);filter:brightness(1.4) drop-shadow(0 0 12px #ffc76b)}
+  52%{transform:translateX(calc(var(--rush-distance)*.93)) translateY(3px)}
+  66%{transform:translateX(calc(var(--rush-distance)*.64)) translateY(-10px) rotate(calc(var(--rush-lean)*-.7))}
+  79%{transform:translateX(calc(var(--rush-distance)*.36)) translateY(1px) rotate(calc(var(--rush-lean)*-.65))}
+  90%{transform:translateX(calc(var(--rush-distance)*.12)) translateY(-6px)}
+  100%{transform:translateX(0) scale(1)}
+}
+@keyframes rush-trail{
+  0%{transform:translateX(-50%);opacity:0}
+  28%{transform:translateX(calc(-50% + var(--rush-distance)*.25));opacity:.85}
+  48%{transform:translateX(calc(-50% + var(--rush-distance)*.77));opacity:.74}
+  83%{transform:translateX(calc(-50% + var(--rush-distance)*.40));opacity:.36}
+  100%{transform:translateX(-50%);opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.arena-sprites .avatar.charging .owl.anime,.arena-sprites .avatar.charging::after{animation:none}.arena-sprites .avatar.charging::after{display:none}}
+</style>
 <section id="cover" class="splash" aria-label="東山四鷹單字對戰">
   <img class="splash-art" src="./dongshan-arena-cover.png" alt="" fetchpriority="high">
   <div class="splash-title"><p>彰化縣東山國小</p><h1>東山四鷹<span>單字對戰</span></h1></div>
@@ -124,21 +149,46 @@ function updateArena(){
     fighter.querySelector('.combo').textContent='連擊 ×'+player.combo;
   });
 }
+const dashTimers=new WeakMap();
 function animateHit(p,damage,comboHit){
   const sprites=byId('arena').querySelectorAll('.avatar');
   const source=sprites[p];
   const target=sprites[1-p];
+  const fighter=source.querySelector('.owl');
+  const opponent=target.querySelector('.owl');
   const burst=target.querySelector('.burst');
-  source.classList.remove('strike');
-  target.classList.remove('hit');
-  burst.classList.remove('pop');
-  void burst.offsetWidth;
-  source.classList.add('strike');
-  target.classList.add('hit');
-  burst.classList.toggle('critical',comboHit);
-  burst.textContent=(comboHit?'連擊！ ':'')+'−'+damage;
-  burst.classList.add('pop');
+  const impact=()=>{
+    if(!target.isConnected||byId('battle').hidden) return;
+    target.classList.remove('hit');
+    burst.classList.remove('pop');
+    void burst.offsetWidth;
+    target.classList.add('hit');
+    burst.classList.toggle('critical',comboHit);
+    burst.textContent=(comboHit?'連擊！ ':'')+'−'+damage;
+    burst.classList.add('pop');
+  };
+  clearTimeout(dashTimers.get(source));
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    source.classList.remove('charging');
+    impact();
+    return;
+  }
+  const from=source.getBoundingClientRect();
+  const to=target.getBoundingClientRect();
+  const centerDistance=to.left+to.width/2-from.left-from.width/2;
+  const gap=(fighter.offsetWidth+opponent.offsetWidth)*.32;
+  const distance=Math.sign(centerDistance)*Math.max(0,Math.abs(centerDistance)-gap);
+  source.style.setProperty('--rush-distance',distance+'px');
+  source.style.setProperty('--rush-lean',Math.sign(distance)*11+'deg');
+  source.classList.remove('charging');
+  void fighter.offsetWidth;
+  source.classList.add('charging');
+  fighter.onanimationend=event=>{
+    if(event.animationName==='owl-rush') source.classList.remove('charging');
+  };
+  dashTimers.set(source,setTimeout(impact,270));
 }
+
 let custom;
 try { custom = JSON.parse(localStorage.getItem('ds-owl-words')); } catch {}
 if (!custom?.name || !Array.isArray(custom.pairs) || custom.pairs.length < 4 ||
