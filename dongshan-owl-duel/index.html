@@ -61,6 +61,31 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
 @keyframes preview-enter{from{opacity:.75;transform:translateY(6px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:650px){.character-panel .roster .hero-preview{min-height:190px;margin:6px 0}.character-panel .roster .hero-preview .owl.anime{width:min(98%,250px);margin-top:3px}.preview-caption{gap:3px 6px;padding-bottom:6px}.preview-caption strong{font-size:22px}.character-panel .roster .choices .owl.anime{width:min(94%,45px)}}
 @media(prefers-reduced-motion:reduce){.character-panel .roster .hero-preview .owl.anime{animation:none}}
+
+/* Keep the duel readable from across the classroom. */
+main:has(#battle:not([hidden])){padding-top:12px}
+main:has(#battle:not([hidden]))>header{margin-bottom:10px}
+main:has(#battle:not([hidden]))>header h1{font-size:clamp(22px,3vw,34px)}
+#battle .arena-sprites .avatar .owl.anime{width:min(90%,clamp(154px,38svh,364px));margin:5px auto 10px}
+#battle .arena-sprites .avatar:before{content:"";position:absolute;bottom:7%;left:20%;width:60%;height:13%;border-radius:50%;background:radial-gradient(ellipse,#fa977452,transparent 73%);pointer-events:none;z-index:-1}
+#battle .arena-sprites .avatar:nth-child(2):before{background:radial-gradient(ellipse,#82e6ee52,transparent 73%)}
+#battle .panel{padding:13px}
+#battle .hero,#battle .player-clock,#battle .prompt{margin-bottom:6px}
+#battle .answers{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#battle .answers button{display:flex;align-items:center;gap:10px;min-width:0;min-height:clamp(55px,8.5svh,83px);padding:8px 11px;border:2px solid #ffffff35;border-radius:12px;font-size:clamp(16px,2.1vw,26px);font-weight:850;line-height:1.25;box-shadow:inset 0 -4px #1018253a}
+#battle .answers button:nth-child(1){background:#aa2141;color:#fff}
+#battle .answers button:nth-child(2){background:#1754a5;color:#fff}
+#battle .answers button:nth-child(3){background:#f1c641;color:#241a05}
+#battle .answers button:nth-child(4){background:#177049;color:#fff}
+#battle .answers button b{flex:none;display:grid;place-items:center;min-width:1.7em;min-height:1.7em;padding:1px 4px;margin:0;border:1px solid currentColor;border-radius:7px;color:inherit;background:#12192b22;font-size:.7em}
+#battle .answers button span{min-width:0;overflow-wrap:anywhere}
+#battle .answers button.correct{border-color:#fff;outline:2px solid #55e397;outline-offset:1px;opacity:1}
+#battle .answers button.wrong{border-color:#fff;outline:2px dashed #ffb5c2;outline-offset:1px;opacity:1}
+#battle .answers button.correct::after{content:"✓";margin-left:auto}
+#battle .answers button.wrong::after{content:"×";margin-left:auto}
+#battle .feedback{min-height:1.5em;margin-top:7px}
+#battle .controls{margin-top:9px}
+@media(max-width:620px){#battle .arena-sprites .avatar .owl.anime{width:min(94%,clamp(120px,31svh,225px))}#battle .panel{padding:7px}#battle .answers{gap:5px}#battle .answers button{min-height:53px;font-size:14px;gap:4px;padding:5px 4px}#battle .answers button b{min-width:1.5em}}
 </style>
 <section id="cover" class="splash" aria-label="東山四鷹單字對戰">
   <img class="splash-art" src="./dongshan-arena-cover.png" alt="" fetchpriority="high">
@@ -339,7 +364,9 @@ function nextQuestion(p,now){
     const button=document.createElement('button');
     const key=document.createElement('b');
     key.textContent=keys[p][i].toUpperCase();
-    button.append(key,document.createTextNode(word));
+    const label=document.createElement('span');
+    label.textContent=word;
+    button.append(key,label);
     button.onclick=()=>answer(p,i,question);
     return button;
   }));
