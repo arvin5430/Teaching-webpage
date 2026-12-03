@@ -62,7 +62,7 @@ main{max-width:1370px;padding-block:26px}header{margin-bottom:20px}header h1{let
       <label><input type="radio" name="limit" value="15" checked><span>15 秒</span></label>
     </fieldset>
     <div class="launch"><span id="chosenList"></span><button class="primary" id="toRoster" type="button">下一步：選角色 <span aria-hidden="true">→</span></button></div>
-    <p class="lobby-rules">雙方各有 900 HP，各自倒數、獨立換題。答對立即攻擊，每第 3 次連對必定爆擊。答錯自扣 120 HP，停留 1.2 秒看正解。血量先歸零者落敗。</p>
+    <p class="lobby-rules">雙方各有 1000 HP。答對扣對手 50 HP。每連錯 3 題自扣 80 HP。答錯或逾時會中斷連擊，顯示正解 1.2 秒後換題。逾時不扣血。</p>
   </section>
 </section>
 <section id="characters" class="lobby-panel character-panel" aria-labelledby="characterHeading" hidden>
@@ -99,15 +99,12 @@ const themes = [
   ...[{"name":"動物","pairs":[["owl","貓頭鷹"],["cat","貓"],["dog","狗"],["rabbit","兔子"],["duck","鴨子"],["turtle","烏龜"],["frog","青蛙"],["bear","熊"],["lion","獅子"],["tiger","老虎"],["elephant","大象"],["monkey","猴子"],["zebra","斑馬"],["giraffe","長頸鹿"],["penguin","企鵝"],["dolphin","海豚"]]},{"name":"顏色和數字","pairs":[["red","紅色"],["orange","橘色"],["yellow","黃色"],["green","綠色"],["blue","藍色"],["purple","紫色"],["black","黑色"],["white","白色"],["one","一"],["two","二"],["three","三"],["four","四"],["five","五"],["six","六"],["seven","七"],["eight","八"]]},{"name":"水果和食物","pairs":[["apple","蘋果"],["banana","香蕉"],["grape","葡萄"],["watermelon","西瓜"],["pineapple","鳳梨"],["mango","芒果"],["pear","梨子"],["peach","水蜜桃"],["rice","白飯"],["bread","麵包"],["noodles","麵條"],["egg","蛋"],["cheese","起司"],["salad","沙拉"],["sandwich","三明治"],["ice cream","冰淇淋"]]},{"name":"學校和文具","pairs":[["pencil","鉛筆"],["ruler","尺"],["eraser","橡皮擦"],["book","書"],["desk","書桌"],["chair","椅子"],["backpack","背包"],["scissors","剪刀"],["notebook","筆記本"],["crayon","蠟筆"],["marker","麥克筆"],["glue","膠水"],["classroom","教室"],["library","圖書館"],["playground","操場"],["teacher","老師"]]},{"name":"身體和家人","pairs":[["head","頭"],["eye","眼睛"],["ear","耳朵"],["nose","鼻子"],["mouth","嘴巴"],["hand","手"],["arm","手臂"],["leg","腿"],["foot","腳"],["finger","手指"],["mother","媽媽"],["father","爸爸"],["sister","姊妹"],["brother","兄弟"],["grandmother","祖母"],["grandfather","祖父"]]},{"name":"大自然","pairs":[["sun","太陽"],["moon","月亮"],["star","星星"],["cloud","雲"],["rain","雨"],["snow","雪"],["wind","風"],["tree","樹"],["flower","花"],["leaf","葉子"],["river","河流"],["lake","湖泊"],["ocean","海洋"],["mountain","山"],["forest","森林"],["rainbow","彩虹"]]},{"name":"頻率副詞和日常","pairs":[["always","總是"],["usually","通常"],["often","經常"],["sometimes","有時"],["rarely","很少"],["never","從不"],["get up","起床"],["brush my teeth","刷牙"],["wash my face","洗臉"],["have breakfast","吃早餐"],["go to school","上學"],["do my homework","寫作業"],["have lunch","吃午餐"],["go home","回家"],["take a shower","洗澡"],["go to bed","上床睡覺"],["every day","每天"],["once a week","每週一次"]]},{"name":"常用動詞片語","pairs":[["look for","尋找"],["look at","看著"],["listen to","聆聽"],["turn on","打開電源"],["turn off","關閉電源"],["pick up","撿起"],["put down","放下"],["take out","取出"],["put away","收好"],["wait for","等候"],["ask for","請求"],["take care of","照顧"],["find out","查明"],["clean up","清理"],["give back","歸還"],["try on","試穿"]]},{"name":"常用形容詞","pairs":[["happy","開心的"],["sad","難過的"],["angry","生氣的"],["tired","疲倦的"],["hungry","肚子餓的"],["thirsty","口渴的"],["quiet","安靜的"],["noisy","吵鬧的"],["kind","親切的"],["brave","勇敢的"],["careful","小心的"],["busy","忙碌的"],["easy","容易的"],["difficult","困難的"],["clean","乾淨的"],["dirty","骯髒的"]]}]
 ];
 const selected = [0,1];
-const maxHp=900;
-const wrongDamage=120;
+const maxHp=1000;
+const attackDamage=50;
+const wrongDamage=80;
+const wrongThreshold=3;
 const wrongPause=1200;
 
-function getAttack(combo){
-  const critical=combo%3===0;
-  const base=100+Math.min(combo-1,3)*30;
-  return {damage:critical?Math.round(base*1.5):base,critical};
-}
 function renderArena(){
   const header=game.players.map((player,p)=>'<div class="fighter"><div class="fighter-name">玩家 '+(p+1)+' · '+names[player.owlIndex]+' <small class="fighter-specialty">'+specialties[player.owlIndex]+'</small></div><div class="hp-meter" role="progressbar" aria-label="玩家 '+(p+1)+' 血量" aria-valuemin="0" aria-valuemax="'+maxHp+'"><span class="hp-fill"></span></div><div class="hp-text"></div><div class="combo"></div></div>');
   byId('arena').innerHTML='<div class="arena-top">'+header.join('<span class="versus">VS</span>')+'</div><div class="arena-sprites">'+game.players.map(player=>'<div class="avatar">'+owl(player.owlIndex)+'<span class="burst"></span></div>').join('')+'</div>';
@@ -122,7 +119,7 @@ function updateArena(){
     fighter.querySelector('.combo').textContent='連擊 ×'+player.combo;
   });
 }
-function animateHit(p,damage,critical){
+function animateHit(p,damage,comboHit){
   const sprites=byId('arena').querySelectorAll('.avatar');
   const source=sprites[p];
   const target=sprites[1-p];
@@ -133,8 +130,8 @@ function animateHit(p,damage,critical){
   void burst.offsetWidth;
   source.classList.add('strike');
   target.classList.add('hit');
-  burst.classList.toggle('critical',critical);
-  burst.textContent=(critical?'爆擊！ ':'')+'−'+damage;
+  burst.classList.toggle('critical',comboHit);
+  burst.textContent=(comboHit?'連擊！ ':'')+'−'+damage;
   burst.classList.add('pop');
 }
 let custom;
@@ -229,7 +226,7 @@ function begin(){
   const words=allLists()[listIndex].pairs;
   game={words, mode:document.querySelector('[name=mode]:checked').value, limit:Number(document.querySelector('[name=limit]:checked').value)*1000,
     pausedAt:null, ended:false, players:selected.map(owlIndex=>({
-      owlIndex,score:0,hp:maxHp,combo:0,missed:new Map(),deck:[],last:null,number:0,answered:0
+      owlIndex,score:0,hp:maxHp,combo:0,wrongStreak:0,missed:new Map(),deck:[],last:null,number:0,answered:0
     }))};
   show('battle');
   renderArena();
@@ -316,27 +313,30 @@ function resolveQuestion(p,i,now){
   if(i!==null&&options[i]===correct){
     player.score++;
     player.combo++;
-    const {damage,critical}=getAttack(player.combo);
-    const applied=Math.min(opponent.hp,damage);
+    player.wrongStreak=0;
+    const comboHit=player.combo%3===0;
+    const applied=Math.min(opponent.hp,attackDamage);
     opponent.hp-=applied;
-    animateHit(p,applied,critical);
-    feedback=(critical?'爆擊！':'命中！')+' 對手 −'+applied+' HP';
+    animateHit(p,applied,comboHit);
+    feedback=(comboHit?'連擊！':'命中！')+' 對手 −'+applied+' HP';
   }else{
     player.combo=0;
     player.missed.set(target.join('\u0000'),target);
-    if(i===null){
-      feedback='時間到。'+target[side]+' → '+correct;
-    }else{
-      const penalty=Math.min(player.hp,wrongDamage);
+    player.wrongStreak=i===null?0:player.wrongStreak+1;
+    const penalized=player.wrongStreak===wrongThreshold;
+    const penalty=penalized?Math.min(player.hp,wrongDamage):0;
+    if(penalized){
       player.hp-=penalty;
-      player.nextAt=now+wrongPause;
-      board.querySelectorAll('.answers button').forEach((button,index)=>{
-        button.disabled=true;
-        if(options[index]===correct) button.classList.add('correct');
-        if(index===i) button.classList.add('wrong');
-      });
-      feedback='答錯，自扣 '+penalty+' HP。正解：'+correct;
+      player.wrongStreak=0;
     }
+    player.nextAt=now+wrongPause;
+    board.querySelectorAll('.answers button').forEach((button,index)=>{
+      button.disabled=true;
+      if(options[index]===correct) button.classList.add('correct');
+      if(index===i) button.classList.add('wrong');
+    });
+    const message=i===null?'時間到':penalized?'連錯 3 題，自扣 '+penalty+' HP':'答錯（連錯 '+player.wrongStreak+' / '+wrongThreshold+' 題）';
+    feedback=message+'。正解：'+correct;
   }
   updateArena();
   board.querySelector('.score').textContent=player.score+' 題答對';
