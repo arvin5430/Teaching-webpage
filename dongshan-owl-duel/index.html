@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東山四鷹單字對戰</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#14233d;color:#fff9e9;font:16px system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:32px 20px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}header small{color:#ffdb74;font-weight:800;letter-spacing:.17em}h1{font-size:clamp(26px,5vw,50px);margin:4px 0}h2,h3,p{margin:0 0 12px}button,select,textarea,input{font:inherit}button,select{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:#344969;color:white}button:hover{filter:brightness(1.16)}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #ffe17b;outline-offset:3px}button:disabled{cursor:default;opacity:.72}button.primary{background:#ffdc70;color:#202739;font-weight:900}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:#202f4d;border:1px solid #425472;border-radius:22px;padding:20px;min-width:0}.pink{border-top:4px solid #ffa6bb}.blue{border-top:4px solid #81dfea}.setup{margin-top:18px;display:flex;flex-wrap:wrap;gap:15px;align-items:end}.setup label{display:grid;gap:6px}.setup .primary{margin-left:auto}.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.choices button{padding:7px 2px}.choices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffdc70}.owl{display:block;position:relative;width:52px;height:44px;margin:8px auto 4px;background:var(--coat);border-radius:42% 42% 48% 48%;box-shadow:inset 0 -7px #0002}.owl:before{content:"";position:absolute;inset:-7px 3px auto;height:19px;background:var(--coat);clip-path:polygon(0 0,30% 42%,70% 42%,100% 0,93% 100%,7% 100%)}.eyes{position:absolute;inset:7px 4px auto;display:flex;justify-content:center}.eyes i{border-radius:50%;width:21px;height:21px;background:radial-gradient(circle at 54% 54%,#22293a 0 24%,#fff6de 27% 100%)}.owl:after{content:"";position:absolute;left:22px;top:23px;border:5px solid transparent;border-top-color:#ac5413}.hero{display:flex;align-items:center;gap:10px;margin-bottom:12px}.hero .owl{margin:7px 2px 0;flex:none}.clock{text-align:center;font-size:19px;font-weight:800;margin-bottom:15px;color:#ffdc70}.score{margin-left:auto;font-weight:bold;color:#ffdc70}.prompt{font-size:clamp(22px,4vw,34px);overflow-wrap:anywhere}.answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.answers button{text-align:left;overflow-wrap:anywhere}.answers b{color:#ffdc70;margin-right:7px}.answers .correct{background:#24654a}.answers .wrong{background:#8d3d53}.feedback{min-height:27px;margin:10px 0 0}.controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:18px}dialog{width:min(600px,94vw);background:#202f4d;color:#fff9e9;border:1px solid #657794;border-radius:16px;padding:22px}dialog::backdrop{background:#091329c9}textarea,input{width:100%;padding:12px;margin:5px 0 12px;background:#15233b;color:white;border:1px solid #657794;border-radius:9px}textarea{min-height:160px}li{margin:5px 0;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:620px){main{padding:18px 10px}.grid{gap:8px}.panel{padding:10px}.choices,.answers{grid-template-columns:1fr 1fr}.choices button{font-size:13px}.hero{flex-wrap:wrap}.score{margin-left:0}header{align-items:start}header button{white-space:nowrap}}
+</style>
+<main>
+<header><div><small>東山國小 · 英語練習</small><h1>東山四鷹單字對戰</h1></div><button id="teacher">自訂詞表</button></header>
+<section id="setup">
+<div id="players" class="grid"></div>
+<div class="panel setup">
+<label>詞表<select id="list"></select></label>
+<label>題型<select id="mode"><option value="mix">中英混合</option><option value="en">英文選中文</option><option value="zh">中文選英文</option></select></label>
+<label>每輪時間<select id="limit"><option value="15">15 秒</option><option value="8">8 秒</option><option value="0">不限時</option></select></label>
+<button class="primary" id="start">開始對戰</button>
+</div></section>
+<section id="battle" hidden>
+<div class="clock" id="clock"></div><div id="boards" class="grid"></div>
+<div class="controls"><button id="advance" hidden>下一輪</button><button id="pause">暫停</button><button id="quit">返回選角</button></div>
+</section>
+<section id="result" hidden>
+<h2 id="winner"></h2><div id="review" class="grid"></div>
+<div class="controls"><button class="primary" id="again">再戰一場</button><button id="back">返回選角</button></div>
+</section>
+<dialog id="editor"><form id="wordsForm"><h2>教師自訂詞表</h2>
+<label>詞表名稱<input id="customName" maxlength="30" required placeholder="例如：第五課文具"></label>
+<label>英文和繁體中文各一欄，每列一組。可直接貼上 Excel 的兩欄資料。<textarea id="customRows" required placeholder="pencil　鉛筆&#10;ruler　尺&#10;eraser　橡皮擦&#10;book　書"></textarea></label>
+<p id="formStatus" role="status">至少需要 4 組不同的英文及中文。</p>
+<button class="primary">套用詞表</button> <button type="button" id="cancel">取消</button>
+</form></dialog>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const names = ['暖暖','青羽','星星','栗栗'];
+const coats = ['#ec925f','#51bda6','#9e8ee8','#dba958'];
+const keys = [['a','s','d','f'],['j','k','l',';']];
+const themes = [
+  {name:'校園文具', pairs:[['pencil','鉛筆'],['ruler','尺'],['eraser','橡皮擦'],['book','書'],['desk','書桌'],['chair','椅子'],['backpack','背包'],['scissors','剪刀']]},
+  {name:'動物', pairs:[['owl','貓頭鷹'],['cat','貓'],['dog','狗'],['rabbit','兔子'],['duck','鴨子'],['turtle','烏龜'],['frog','青蛙'],['bear','熊']]}
+];
+const selected = [0,1];
+let custom;
+try { custom = JSON.parse(localStorage.getItem('ds-owl-words')); } catch {}
+if (!custom?.name || !Array.isArray(custom.pairs) || custom.pairs.length < 4 ||
+    custom.pairs.some(pair => !Array.isArray(pair) || pair.length !== 2 || pair.some(word => typeof word !== 'string'))) custom = null;
+let game;
+let interval;
+function owl(i) {
+  return '<span class="owl" aria-hidden="true" style="--coat:'+coats[i]+'"><span class="eyes"><i></i><i></i></span></span>';
+}
+function show(screen) {
+  ['setup','battle','result'].forEach(id => byId(id).hidden = id !== screen);
+  byId('teacher').hidden = screen !== 'setup';
+}
+function selectors() {
+  byId('players').innerHTML = keys.map((row,p) => '<article class="panel '+(p?'blue':'pink')+'"><h2>玩家 '+(p+1)+'</h2><p>答題鍵 '+row.join('　').toUpperCase()+'</p><div class="choices">'+names.map((name,i) =>
+    '<button aria-pressed="'+(selected[p]===i)+'" data-player="'+p+'" data-owl="'+i+'">'+owl(i)+name+'</button>').join('')+'</div></article>').join('');
+}
+function lists(useCustom=false) {
+  byId('list').replaceChildren(...[...themes,...(custom?[custom]:[])].map((list,i)=>new Option(list.name,i)));
+  if(useCustom) byId('list').value=themes.length;
+}
+function shuffle(items) {
+  const result = [...items];
+  for(let i=result.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [result[i],result[j]]=[result[j],result[i]];
+  }
+  return result;
+}
+function begin(){
+  clearInterval(interval);
+  const words=[...themes,custom][Number(byId('list').value)].pairs;
+  game={words, deck:[], last:null, round:0, mode:byId('mode').value, limit:Number(byId('limit').value),
+    players:selected.map(owlIndex=>({owlIndex,score:0,missed:new Map(),choice:null}))};
+  show('battle');
+  next();
+}
+function next(){
+  if(game.round && !game.settled) return;
+  if(game.round===8){finish();return;}
+  game.round++;
+  if(!game.deck.length){
+    game.deck=shuffle(game.words);
+    if(game.deck[0]===game.last) game.deck.push(game.deck.shift());
+  }
+  game.target=game.deck.shift();
+  game.last=game.target;
+  game.side=game.mode==='en'?0:game.mode==='zh'?1:(game.round-1)%2;
+  const other=1-game.side;
+  const distractors=shuffle(game.words.filter(pair=>pair!==game.target)).slice(0,3);
+  game.options=game.players.map(()=>shuffle([game.target,...distractors]).map(pair=>pair[other]));
+  game.players.forEach(player=>player.choice=null);
+  game.settled=false;
+  game.paused=false;
+  game.remaining=game.limit*1000;
+  byId('boards').innerHTML=game.players.map((player,p)=>'<article class="panel '+(p?'blue':'pink')+'"><div class="hero">'+owl(player.owlIndex)+'<strong>玩家 '+(p+1)+' · '+names[player.owlIndex]+'</strong><span class="score">'+player.score+' 分</span></div><h2 class="prompt"></h2><div class="answers"></div><p class="feedback" aria-live="polite"></p></article>').join('');
+  Array.from(byId('boards').children).forEach((board,p)=>{
+    board.querySelector('.prompt').textContent=game.target[game.side];
+    game.options[p].forEach((word,i)=>{
+      const button=document.createElement('button');
+      const key=document.createElement('b');
+      key.textContent=keys[p][i].toUpperCase();
+      button.append(key,document.createTextNode(word));
+      button.onclick=()=>answer(p,i);
+      board.querySelector('.answers').append(button);
+    });
+  });
+  byId('advance').hidden=true;
+  byId('pause').hidden=!game.limit;
+  byId('pause').textContent='暫停';
+  clock();
+  resumeTimer();
+}
+function clock(){
+  byId('clock').textContent='第 '+game.round+' / 8 輪 · '+(game.paused?'已暫停':game.limit?Math.ceil(game.remaining/1000)+' 秒':'不限時');
+}
+function resumeTimer(){
+  if(!game.limit) return;
+  game.deadline=performance.now()+game.remaining;
+  interval=setInterval(()=>{
+    game.remaining=Math.max(0,game.deadline-performance.now());
+    clock();
+    if(game.remaining===0) settle();
+  },100);
+}
+function answer(p,i){
+  if(!game||game.settled||game.paused||game.players[p].choice!==null) return;
+  if(game.limit && performance.now()>=game.deadline){game.remaining=0;clock();settle();return;}
+  game.players[p].choice=i;
+  const board=byId('boards').children[p];
+  board.querySelectorAll('button').forEach(button=>button.disabled=true);
+  board.querySelector('.feedback').textContent='已作答，等待本輪結束。';
+  if(game.players.every(player=>player.choice!==null)) settle();
+}
+function settle(){
+  clearInterval(interval);
+  game.settled=true;
+  const correct=game.target[1-game.side];
+  game.players.forEach((player,p)=>{
+    const board=byId('boards').children[p];
+    const right=game.options[p][player.choice]===correct;
+    if(right) player.score++;
+    else player.missed.set(game.target[0],game.target[1]);
+    board.querySelector('.score').textContent=player.score+' 分';
+    board.querySelectorAll('button').forEach((button,i)=>{
+      button.disabled=true;
+      if(game.options[p][i]===correct) button.classList.add('correct');
+      else if(i===player.choice) button.classList.add('wrong');
+    });
+    board.querySelector('.feedback').textContent=right?'答對！＋1 分':(player.choice===null?'時間到':'答錯了')+'。正解：'+correct;
+  });
+  byId('pause').hidden=true;
+  byId('advance').textContent=game.round===8?'看結果':'下一輪';
+  byId('advance').hidden=false;
+}
+function finish(){
+  const [a,b]=game.players.map(player=>player.score);
+  byId('winner').textContent=a===b?'平手！兩位都完成了挑戰':'玩家 '+(a>b?1:2)+' 獲勝！';
+  byId('review').replaceChildren(...game.players.map((player,p)=>{
+    const section=document.createElement('article');
+    section.className='panel '+(p?'blue':'pink');
+    section.innerHTML='<h3>玩家 '+(p+1)+' · '+player.score+' / 8 分</h3><p>錯題複習</p>';
+    const list=document.createElement('ul');
+    for(const [english,chinese] of player.missed){
+      const item=document.createElement('li');
+      item.textContent=english+' — '+chinese;
+      list.append(item);
+    }
+    if(list.children.length) section.append(list);
+    else section.append('全答對！');
+    return section;
+  }));
+  show('result');
+}
+byId('players').onclick=event=>{
+  const button=event.target.closest('[data-owl]');
+  if(!button) return;
+  const {player,owl}=button.dataset;
+  selected[player]=Number(owl);
+  button.parentElement.querySelectorAll('button').forEach(option=>option.setAttribute('aria-pressed',option===button));
+};
+document.addEventListener('keydown',event=>{
+  if(byId('battle').hidden||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+  keys.forEach((row,p)=>{
+    const i=row.indexOf(event.key.toLowerCase());
+    if(i>=0){event.preventDefault();answer(p,i);}
+  });
+});
+byId('pause').onclick=()=>{
+  if(game.paused){
+    game.paused=false;
+    Array.from(byId('boards').children).forEach((board,p)=>{
+      if(game.players[p].choice===null) board.querySelectorAll('button').forEach(button=>button.disabled=false);
+    });
+    resumeTimer();
+  }else{
+    clearInterval(interval);
+    game.remaining=Math.max(0,game.deadline-performance.now());
+    if(!game.remaining){clock();settle();return;}
+    game.paused=true;
+    byId('boards').querySelectorAll('button').forEach(button=>button.disabled=true);
+  }
+  byId('pause').textContent=game.paused?'繼續':'暫停';
+  clock();
+};
+byId('start').onclick=begin;
+byId('again').onclick=begin;
+byId('advance').onclick=next;
+byId('back').onclick=byId('quit').onclick=()=>{clearInterval(interval);show('setup');};
+byId('teacher').onclick=()=>{
+  byId('customName').value=custom?.name??'';
+  byId('customRows').value=custom?.pairs.map(pair=>pair.join('\t')).join('\n')??'';
+  byId('formStatus').textContent='至少需要 4 組不同的英文及中文。';
+  byId('editor').showModal();
+};
+byId('cancel').onclick=()=>byId('editor').close();
+byId('wordsForm').onsubmit=event=>{
+  event.preventDefault();
+  const name=byId('customName').value.trim();
+  const rows=byId('customRows').value.trim().split(/\r?\n/).filter(row=>row.trim());
+  const pairs=rows.map(row=>{
+    const match=row.trim().match(/^(.+?)(?:\t|[,，　]|\s+(?=\p{Script=Han}))(.+)$/u);
+    return match?[match[1].trim(),match[2].trim()]:[];
+  });
+  const status=byId('formStatus');
+  if(!name||pairs.some(pair=>pair.length!==2||pair.some(word=>!word))){
+    status.textContent='請填寫詞表名稱，並確認每列都有英文和中文。';
+    return;
+  }
+  if(pairs.length<4||[0,1].some(i=>new Set(pairs.map(pair=>pair[i].toLowerCase())).size!==pairs.length)){
+    status.textContent='請輸入至少 4 組單字，英文和中文欄各自不可重複。';
+    return;
+  }
+  custom={name,pairs};
+  lists(true);
+  try{
+    localStorage.setItem('ds-owl-words',JSON.stringify(custom));
+    byId('editor').close();
+  }catch{
+    status.textContent='詞表已套用。此瀏覽器無法儲存，關閉頁面後需重新貼上。';
+  }
+};
+selectors();
+lists();
+</script>
+</html>
