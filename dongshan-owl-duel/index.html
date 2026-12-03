@@ -20,7 +20,7 @@ header small{color:#ffe483}.rules{margin:0 0 16px;color:#cbdaf2}.arena{position:
 <div class="panel setup">
 <label>詞表<select id="list"></select></label>
 <label>題型<select id="mode"><option value="mix">中英混合</option><option value="en">英文選中文</option><option value="zh">中文選英文</option></select></label>
-<label>每輪時間<select id="limit"><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option><option value="15" selected>15 秒</option></select></label>
+<label>每題時間<select id="limit"><option value="5">5 秒</option><option value="8">8 秒</option><option value="10">10 秒</option><option value="15" selected>15 秒</option></select></label>
 <button class="primary" id="start">開始對戰</button>
 </div><p class="rules" style="margin-top:14px">雙方各有 900 HP，各自倒數、獨立換題。答對立即攻擊，每第 3 次連對必定爆擊，血量先歸零者落敗。</p></section>
 <section id="battle" hidden>
@@ -177,7 +177,8 @@ function renderClock(p,now){
   const player=game.players[p];
   const seconds=Math.max(0,Math.ceil((player.question.deadline-now)/1000));
   const clock=byId('boards').children[p].querySelector('.player-clock');
-  clock.textContent='第 '+player.number+' 題 · '+(game.pausedAt===null?'':'已暫停 · ')+seconds+' 秒';
+  const label='第 '+player.number+' 題 · '+(game.pausedAt===null?'':'已暫停 · ')+seconds+' 秒';
+  if(clock.textContent!==label) clock.textContent=label;
   clock.classList.toggle('urgent',seconds<=2);
 }
 function tick(){
