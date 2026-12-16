@@ -189,6 +189,7 @@ main:has(#battle:not([hidden])) > header h1 {
 <div><h2>平板連線對戰</h2>
 <div id="roomForm"><label>我的暱稱<input id="nick" maxlength="12" autocomplete="off" placeholder="固定使用同一暱稱，請勿填真名"></label>
 <label>我的角色 <select id="guestOwl"></select></label>
+<label style="display:block;margin:8px 0">加入方式 <select id="transport"><option value="auto">自動切換</option><option value="relay">直接使用雲端轉送</option></select></label>
 <p class="quiet">答對會攻擊所有對手，最後一位還有血量的玩家獲勝。</p>
 <label>房間上限 <select id="capacity"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option></select></label>
 <button id="createRoom" type="button" class="primary">建立房間</button>
@@ -456,9 +457,14 @@ function begin(){
   let roster=selected;
   if(room){
     if(!room.host || room.started || !room.members.size) return;
+    room.useRelay=[...room.members.keys()].some(link=>link.relay);
+    if(!room.useRelay){
+      clearTimeout(room.poll);
+      room.relay=false;
+    }
     room.started=true;
     room.me=0;
-    room.matchId=crypto.randomUUID();
+    room.matchId=randomId();
     room.nicks=[room.nick];
     roster=[selected[0]];
     for(const member of room.members.values()){
@@ -478,6 +484,7 @@ function begin(){
     pausedAt:null, ended:false, players:roster.map(owlIndex=>({
       owlIndex,score:0,hp:maxHp,combo:0,wrongStreak:0,missed:new Map(),deck:[],last:null,number:0,answered:0
     }))};
+  if(room?.useRelay && game.limit>0) game.limit+=5000;
   show('battle');
   renderArena();
   byId('ko').hidden=true;
@@ -862,7 +869,7 @@ async function publishRoom(session,closing=false){
   if(!session?.host || !session.registered || (!cloudReady && !session.cloudStarted)) return;
   if(!session.cloudStarted){
     session.cloudStarted=true;
-    session.owner=crypto.randomUUID();
+    session.owner=randomId();
     session.seq=0;
   }
   const count=closing?session.limit:session.members.size+1;
@@ -871,6 +878,7 @@ async function publishRoom(session,closing=false){
     const result=await fetch(scoreUrl,{method:'POST',body:JSON.stringify(body),keepalive:true});
     const data=await result.json();
     if(!data.ok) throw Error();
+    if(!closing) startRelay(session);
     if(room===session && !closing && session.seq===body.seq){
       byId('directoryStatus').textContent=count===session.limit?'房間已滿，已從清單隱藏':'已發布房間 '+session.pin;
     }
@@ -1016,7 +1024,7 @@ async function startDirectory(){
     candidate.on('error',error=>{
       if(directory!==hub || hub.retrying) return;
       if(error.type!=='unavailable-id' || hub.peer!==candidate){retry();return;}
-      const viewer=hub.peer=new Peer('owl-view-'+crypto.randomUUID());
+      const viewer=hub.peer=new Peer('owl-view-'+randomId());
       viewer.on('error',retry);
       viewer.on('disconnected',retry);
       viewer.on('open',()=>{
@@ -1050,6 +1058,7 @@ function closeRoom(){
   clearInterval(interval);
   clearTimeout(resultTimer);
   advertise();
+  endRelay(previous);
   previous.peer?.destroy();
   delete byId('characters').dataset.online;
   delete byId('battle').dataset.online;
@@ -1076,6 +1085,8 @@ function updateWaiting(session){
   const count=session.members.size+1;
   const status='PIN '+session.pin+' · '+count+' / '+session.limit+' 人';
   byId('roomStatus').textContent=status+'　'+[session.nick,...Array.from(session.members.values(),member=>member.nick)].join('、')+(count===1?' · 等待同學加入':' · 可以開始設定');
+  if([...session.members.keys()].some(link=>link.relay))
+    byId('roomStatus').textContent+=' · 雲端轉送，限時題每人加 5 秒';
   byId('configure').hidden=count<2;
   byId('start').disabled=count<2;
   byId('start').textContent=count===1?'等待同學加入':'開戰（'+count+' 人）';
@@ -1085,6 +1096,143 @@ function updateWaiting(session){
   advertise();
   publishRoom(session);
 }
+function randomId(){
+  if(crypto.randomUUID) return crypto.randomUUID();
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  bytes[6]=(bytes[6]&15)|64;
+  bytes[8]=(bytes[8]&63)|128;
+  return Array.from(bytes,(value,i)=>([4,6,8,10].includes(i)?'-':'')+value.toString(16).padStart(2,'0')).join('');
+}
+
+// The same match engine handles both connection types.
+function relayLink(session,token){
+  const events=new Map();
+  return {
+    token,open:true,relay:true,
+    on(type,fn){events.set(type,fn);},
+    emit(type,data){events.get(type)?.(data);},
+    send(data){
+      if(!this.open) return;
+      this.pending=data;
+      if(data.type!=='match' || data.ended || this.lastNumber!==data.number){
+        scheduleSync(session,0);
+      }
+      this.lastNumber=data.number;
+    },
+    close(){
+      if(!this.open) return;
+      this.open=false;
+      this.emit('close');
+    }
+  };
+}
+function scheduleSync(session,delay){
+  if(room!==session || !session.relay) return;
+  if(session.busy){
+    session.urgent=true;
+    return;
+  }
+  clearTimeout(session.poll);
+  session.poll=setTimeout(()=>syncRoom(session),delay);
+}
+function syncPacket(session,leaving=false){
+  const data=session.host?Object.fromEntries([...session.links].map(([key,link])=>[key,link.pending])):
+    leaving?{type:'leave'}:session.connection.pending;
+  return {action:'sync',pin:session.pin,key:session.owner,host:session.host,
+    seq:++session.syncSeq,data,closed:leaving && session.host && !session.ended};
+}
+function startRelay(session){
+  if(room!==session || session.relay || session.started || session.accepted) return;
+  session.relay=true;
+  session.syncSeq=0;
+  session.links=new Map();
+  session.lastContact=Date.now();
+  if(!session.host){
+    clearTimeout(session.timeout);
+    session.peer?.destroy();
+    session.owner=randomId();
+    const link=relayLink(session,session.owner);
+    joinHost(session,link);
+    link.emit('open');
+    byId('roomStatus').textContent='正在使用雲端轉送加入 '+session.pin+'，請保持畫面開啟…';
+  }
+  scheduleSync(session,0);
+}
+function receiveGuests(session,requests){
+  const live=new Set();
+  for(const {token,message,seq} of requests){
+    live.add(token);
+    let link=session.links.get(token);
+    if(!link){
+      if(message?.type!=='ready') continue;
+      link=relayLink(session,token);
+      session.links.set(token,link);
+      acceptPlayer(session,link);
+    }
+    if(link.open && message && seq> (link.received||0)){
+      link.received=seq;
+      link.emit('data',message);
+    }
+  }
+  for(const [token,link] of session.links){
+    if(!live.has(token)){
+      session.links.delete(token);
+      link.close();
+    }
+  }
+}
+async function syncRoom(session){
+  if(room!==session || session.busy || !session.relay) return;
+  session.busy=true;
+  const controller=new AbortController();
+  const deadline=setTimeout(()=>controller.abort(),10000);
+  const packet=syncPacket(session);
+  try{
+    const response=await fetch(scoreUrl,{method:'POST',body:JSON.stringify(packet),signal:controller.signal});
+    const result=await response.json();
+    if(room!==session || !session.relay) return;
+    if(result.error==='closed' && !session.host){
+      leaveMatch('房主已離開，請重新選擇房間。');
+      return;
+    }
+    if(result.error==='full' && !session.host){
+      leaveMatch('房間已滿，請選擇其他房間。');
+      return;
+    }
+    if(result.error || result.ok===false) throw Error();
+    if(session.host){
+      if(!Array.isArray(result.requests)) throw Error();
+      receiveGuests(session,result.requests);
+      session.lastContact=Date.now();
+    }else if(result.reply){
+      session.lastContact=Date.now();
+      session.connection.emit('data',result.reply);
+    }
+  }catch{
+    if(room!==session) return;
+    if(!session.started && !session.host) byId('roomStatus').textContent='雲端連線重試中 · PIN '+session.pin;
+  }finally{
+    clearTimeout(deadline);
+    session.busy=false;
+    if(room===session && !session.ended && session.relay){
+      if(!session.host && Date.now()-session.lastContact>40000){
+        leaveMatch('未收到房主回應。請確認雙方都已重新整理並使用新建立的房間。');
+      }else{
+        const delay=session.started?350:session.host?1700:950;
+        scheduleSync(session,session.urgent?0:delay);
+      }
+    }else if(room===session && session.host && session.urgent){
+      scheduleSync(session,0);
+    }
+    session.urgent=false;
+  }
+}
+function endRelay(session){
+  clearTimeout(session.poll);
+  if(!session.relay) return;
+  fetch(scoreUrl,{method:'POST',body:JSON.stringify(syncPacket(session,true)),keepalive:true}).catch(()=>{});
+}
+
 function acceptPlayer(session,link){
   const timeout=setTimeout(()=>link.close(),12000);
   const remove=()=>{
@@ -1131,14 +1279,18 @@ function acceptPlayer(session,link){
 }
 function joinHost(session,link){
   session.connection=link;
-  link.on('open',()=>link.send({type:'ready',nick:session.nick,owl:Number(byId('guestOwl').value)}));
+  link.on('open',()=>{
+    if(room===session && session.connection===link)
+      link.send({type:'ready',nick:session.nick,owl:Number(byId('guestOwl').value)});
+  });
   link.on('data',data=>{
-    if(room!==session || !data) return;
+    if(room!==session || session.connection!==link || !data || (session.relay && !link.relay)) return;
     if(data.type==='duplicate'){leaveMatch('房間內暱稱重複，請換一個暱稱。');return;}
     if(data.type==='full'){leaveMatch('房間已滿或已開戰，請選擇其他房間。');return;}
     if(data.type==='waiting' && !session.started){
       clearTimeout(session.timeout);
-      byId('roomStatus').textContent='PIN '+session.pin+' · '+data.count+' / '+data.limit+' 人 · 等待房主開戰';
+      session.accepted=true;
+      byId('roomStatus').textContent=(link.relay?'雲端轉送 · ':'')+'PIN '+session.pin+' · '+data.count+' / '+data.limit+' 人 · 等待房主開戰';
       return;
     }
     if(data.type==='match' && Array.isArray(data.players) && data.players.length>=2 && data.players.length<=4
@@ -1150,7 +1302,11 @@ function joinHost(session,link){
       drawGuestMatch(session,data);
     }
   });
-  const lost=()=>{if(room===session && !session.ended) leaveMatch('房主已離開或連線中斷，請重新配對。');};
+  const lost=()=>{
+    if(room!==session || session.ended || session.relay) return;
+    if(!session.accepted && !session.started) startRelay(session);
+    else leaveMatch('房主已離開或連線中斷，請重新配對。');
+  };
   link.on('close',lost);
   link.on('error',lost);
 }
@@ -1165,20 +1321,28 @@ async function openRoom(code){
   const session=room={nick,host:!code,pin:code||createRoomPin(),members:new Map(),limit:Number(byId('capacity').value)};
   byId('roomForm').hidden=true;
   byId('exitOnline').textContent='離開房間';
-  byId('roomStatus').textContent='正在連線…';
+  byId('roomStatus').textContent=code?'正在直連房主…':'正在建立房間…';
   byId('roomList').querySelectorAll('button').forEach(button=>button.disabled=true);
-  session.timeout=setTimeout(()=>{if(room===session) leaveMatch('連線等待逾時，請再試一次。');},20000);
+  if(byId('transport').value==='relay' && code){
+    startRelay(session);
+    return;
+  }
+  session.timeout=setTimeout(()=>{
+    if(room!==session) return;
+    if(session.host) leaveMatch('建立房間逾時，請再試一次。');
+    else startRelay(session);
+  },session.host?20000:5500);
   try{
     await loadPeerLibrary();
-    if(room!==session) return;
+    if(room!==session || session.relay) return;
     const peerId='dongshan-owl-v4-'+session.pin;
-    const peer=session.peer=session.host?new Peer(peerId):new Peer('owl-player-'+crypto.randomUUID());
+    const peer=session.peer=session.host?new Peer(peerId):new Peer('owl-player-'+randomId());
     peer.on('connection',link=>{
       if(room===session && session.host) acceptPlayer(session,link);
       else link.close();
     });
     peer.on('open',()=>{
-      if(room!==session || session.registered) return;
+      if(room!==session || session.registered || session.relay) return;
       session.registered=true;
       if(session.host){
         clearTimeout(session.timeout);
@@ -1186,11 +1350,14 @@ async function openRoom(code){
       }else joinHost(session,peer.connect(peerId,peerOptions));
     });
     peer.on('error',error=>{
-      if(room===session && !session.ended && !(session.host && error.type==='webrtc'))
+      if(room!==session || session.ended || session.relay) return;
+      if(!session.host && !session.accepted && !session.started){startRelay(session);return;}
+      if(!(session.host && error.type==='webrtc'))
         leaveMatch('連線失敗，請確認 PIN 碼與網路再試。');
     });
   }catch{
-    if(room===session) leaveMatch('連線元件載入失敗，請確認網路後再試。');
+    if(!session.host) startRelay(session);
+    else if(room===session) leaveMatch('連線元件載入失敗，請確認網路後再試。');
   }
 }
 function setupOnlineBattle(){
