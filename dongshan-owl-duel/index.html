@@ -759,13 +759,12 @@ byId('wordsForm').onsubmit=event=>{
   }
 };
 // The room creator runs the existing match engine. The guest receives only their own question.
-const scoreUrl='';
+const scoreUrl='https://script.google.com/macros/s/AKfycbz1O4h2XF491Xtgt5h07i7H988gsqfehPwq1xnXPbPbYuybr2KL9vMv6nGUn24ph6CC/exec';
 function validNick(value){
   return typeof value==='string' && /^[\u3400-\u9fffA-Za-z0-9_]{1,12}$/.test(value);
 }
 async function refreshRanks(){
   const panel=byId('rankings');
-  if(!scoreUrl){panel.textContent='等待老師啟用雲端戰績';return;}
   panel.textContent='讀取中…';
   try{
     const rows=await (await fetch(scoreUrl,{cache:'no-store'})).json();
@@ -779,12 +778,12 @@ async function refreshRanks(){
 }
 async function saveScore(result){
   const status=byId('scoreStatus');
-  status.textContent=scoreUrl?'正在儲存戰績…':'雲端戰績尚未啟用，本場未儲存。';
-  if(!scoreUrl) return;
+  status.textContent='正在儲存戰績…';
   try{
     const response=await fetch(scoreUrl,{method:'POST',body:JSON.stringify(result),keepalive:true});
     if(!(await response.json()).ok) throw Error();
     if(room?.matchId===result.id) status.textContent='戰績已儲存';
+    if(!byId('online').hidden) refreshRanks();
   }catch{
     if(room?.matchId!==result.id) return;
     const retry=document.createElement('button');
@@ -963,8 +962,10 @@ function closeRoom(){
   game=null;
 }
 function leaveMatch(message='已離開房間，可以再建立或加入一場。'){
+  const played=room?.started;
   closeRoom();
   show('online');
+  if(played) refreshRanks();
   byId('roomStatus').textContent=message;
   startDirectory();
 }
