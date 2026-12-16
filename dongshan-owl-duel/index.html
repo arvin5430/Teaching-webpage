@@ -196,7 +196,7 @@ main:has(#battle:not([hidden])) > header h1 {
 <button id="joinButton">加入房間</button></form></div>
 <button id="configure" class="primary" hidden>設定題目與開戰</button>
 <p id="roomStatus" role="status"></p><button id="exitOnline">返回封面</button></div>
-<div><h2>可加入的房間</h2><p id="directoryStatus"></p><div id="roomList"></div>
+<div><h2>可加入的房間 <button id="refreshRooms" type="button">重新整理</button></h2><p id="directoryStatus"></p><div id="roomList"></div>
 <h3>班級排行榜 <button id="refreshRank">更新</button></h3><div id="rankings"></div></div>
 </section>
 <section id="setup" class="lobby">
@@ -466,8 +466,9 @@ function begin(){
       roster.push(member.owl);
       room.nicks.push(member.nick);
     }
+    publishRoom(room,true);
     advertise();
-    stopDirectory();
+    exitDirectory();
     setupOnlineBattle();
   }
   clearInterval(interval);
@@ -817,6 +818,98 @@ function loadPeerLibrary(){
 const directoryId='arvin5430-dsps-owl-lobby-v4';
 const peerOptions={reliable:true,serialization:'json'};
 let directory;
+let cloudReady=false;
+let cloudEntries=[];
+let peerEntries=[];
+let directoryPoll;
+let publishPulse;
+let queryVersion=0;
+
+function renderRooms(){
+  const entries=cloudReady?cloudEntries:peerEntries;
+  displayRooms(entries.filter(entry=>entry.pin!==room?.pin));
+  if(room?.host){
+    byId('directoryStatus').textContent='你的房間 '+room.pin+' · '+(room.members.size+1)+' / '+room.limit+' 人';
+  }else if(!cloudReady && !directory?.connected && !entries.length){
+    byId('directoryStatus').textContent='正在連線，可直接輸入房間 PIN 碼。';
+  }
+}
+async function fetchRooms(){
+  clearTimeout(directoryPoll);
+  const version=++queryVersion;
+  if(room?.registered && !room.host) return;
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),9000);
+  try{
+    const response=await fetch(scoreUrl+'?action=rooms',{cache:'no-store',signal:controller.signal});
+    const data=await response.json();
+    if(version!==queryVersion) return;
+    cloudReady=Array.isArray(data?.rooms);
+    cloudEntries=cloudReady?data.rooms.filter(validListing):[];
+    if(cloudReady && room?.host && room.registered && !room.started && !room.cloudStarted) publishRoom(room);
+  }catch{
+    if(version!==queryVersion) return;
+    cloudReady=false;
+  }finally{
+    clearTimeout(timeout);
+    if(version===queryVersion){
+      renderRooms();
+      directoryPoll=setTimeout(fetchRooms,cloudReady?6500:30000);
+    }
+  }
+}
+async function publishRoom(session,closing=false){
+  if(!session?.host || !session.registered || (!cloudReady && !session.cloudStarted)) return;
+  if(!session.cloudStarted){
+    session.cloudStarted=true;
+    session.owner=crypto.randomUUID();
+    session.seq=0;
+  }
+  const count=closing?session.limit:session.members.size+1;
+  const body={action:'room',pin:session.pin,count,limit:session.limit,owner:session.owner,seq:++session.seq};
+  try{
+    const result=await fetch(scoreUrl,{method:'POST',body:JSON.stringify(body),keepalive:true});
+    const data=await result.json();
+    if(!data.ok) throw Error();
+    if(room===session && !closing && session.seq===body.seq){
+      byId('directoryStatus').textContent=count===session.limit?'房間已滿，已從清單隱藏':'已發布房間 '+session.pin;
+    }
+  }catch{
+    if(room===session && !closing && session.seq===body.seq)
+      byId('directoryStatus').textContent='房間清單同步失敗，請同學用 PIN 加入。';
+  }
+}
+function enterDirectory(){
+  startDirectory();
+  fetchRooms();
+  clearInterval(publishPulse);
+  publishPulse=setInterval(()=>{
+    if(room?.host && !room.started && room.members.size+1<room.limit) publishRoom(room);
+  },14000);
+}
+function exitDirectory(){
+  ++queryVersion;
+  clearTimeout(directoryPoll);
+  clearInterval(publishPulse);
+  cloudEntries=[];
+  peerEntries=[];
+  cloudReady=false;
+  stopDirectory();
+}
+function refreshDirectory(){
+  if(room?.host && !room.started) publishRoom(room);
+  if(byId('online').hidden) return;
+  fetchRooms();
+  if(!directory?.connected || directory.retrying) startDirectory();
+  else advertise();
+}
+byId('refreshRooms').onclick=refreshDirectory;
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible') refreshDirectory();
+});
+window.addEventListener('pagehide',()=>{
+  if(room?.host && !room.started) publishRoom(room,true);
+});
 function validListing(entry){
   return entry && typeof entry.pin==='string' && /^[0-9]{8}$/.test(entry.pin)
     && [2,3,4].includes(entry.limit) && Number.isInteger(entry.count)
@@ -856,15 +949,16 @@ function advertise(){
 async function startDirectory(){
   stopDirectory();
   const hub=directory={};
-  byId('roomList').replaceChildren();
-  byId('directoryStatus').textContent='搜尋房間中…';
+  peerEntries=[];
+  renderRooms();
   const retry=()=>{
     if(directory!==hub || hub.retrying) return;
     hub.retrying=true;
     clearInterval(hub.pulse);
     clearTimeout(hub.timer);
-    byId('roomList').replaceChildren();
-    byId('directoryStatus').textContent='清單重新連線中，可直接輸入 PIN 碼。';
+    hub.connected=false;
+    peerEntries=[];
+    renderRooms();
     hub.timer=setTimeout(startDirectory,1500+Math.random()*1800);
   };
   try{
@@ -880,16 +974,22 @@ async function startDirectory(){
       const broadcast=()=>{
         if(directory!==hub) return;
         const entries=[listing(),...Array.from(clients.values(),client=>client.entry)].filter(validListing);
-        displayRooms(entries);
+        hub.connected=true;
+        peerEntries=entries;
+        renderRooms();
         for(const link of clients.keys()) if(link.open) link.send({entries});
       };
       hub.announce=broadcast;
       candidate.on('connection',link=>{
-        link.on('open',()=>{
+        const register=()=>{
+          if(clients.has(link) || directory!==hub) return;
           clients.set(link,{seen:Date.now()});
           broadcast();
-        });
+        };
+        link.on('open',register);
+        if(link.open) register();
         link.on('data',message=>{
+          if(link.open) register();
           const client=clients.get(link);
           if(!client) return;
           client.seen=Date.now();
@@ -916,7 +1016,7 @@ async function startDirectory(){
     candidate.on('error',error=>{
       if(directory!==hub || hub.retrying) return;
       if(error.type!=='unavailable-id' || hub.peer!==candidate){retry();return;}
-      const viewer=hub.peer=new Peer();
+      const viewer=hub.peer=new Peer('owl-view-'+crypto.randomUUID());
       viewer.on('error',retry);
       viewer.on('disconnected',retry);
       viewer.on('open',()=>{
@@ -931,7 +1031,9 @@ async function startDirectory(){
           if(directory!==hub || hub.retrying || !Array.isArray(message?.entries)) return;
           clearTimeout(hub.timer);
           hub.timer=setTimeout(retry,16000);
-          displayRooms(message.entries);
+          hub.connected=true;
+          peerEntries=message.entries.filter(validListing);
+          renderRooms();
         });
         link.on('close',retry);
         link.on('error',retry);
@@ -941,6 +1043,7 @@ async function startDirectory(){
 }
 function closeRoom(){
   const previous=room;
+  if(previous?.host && !previous.started) publishRoom(previous,true);
   room=null;
   if(!previous) return;
   clearTimeout(previous.timeout);
@@ -967,7 +1070,7 @@ function leaveMatch(message='已離開房間，可以再建立或加入一場。
   show('online');
   if(played) refreshRanks();
   byId('roomStatus').textContent=message;
-  startDirectory();
+  enterDirectory();
 }
 function updateWaiting(session){
   const count=session.members.size+1;
@@ -980,6 +1083,7 @@ function updateWaiting(session){
     if(link.open) link.send({type:'waiting',count,limit:session.limit});
   }
   advertise();
+  publishRoom(session);
 }
 function acceptPlayer(session,link){
   const timeout=setTimeout(()=>link.close(),12000);
@@ -1068,7 +1172,7 @@ async function openRoom(code){
     await loadPeerLibrary();
     if(room!==session) return;
     const peerId='dongshan-owl-v4-'+session.pin;
-    const peer=session.peer=session.host?new Peer(peerId):new Peer();
+    const peer=session.peer=session.host?new Peer(peerId):new Peer('owl-player-'+crypto.randomUUID());
     peer.on('connection',link=>{
       if(room===session && session.host) acceptPlayer(session,link);
       else link.close();
@@ -1124,7 +1228,7 @@ function publishBoard(link,member){
 function drawGuestMatch(session,data){
   if(!Array.isArray(data.nicks)||data.nicks.length!==data.players.length||!data.nicks.every(validNick)) return;
   if(!session.started){
-    stopDirectory();
+    exitDirectory();
     session.me=data.me;
     session.nicks=data.nicks;
     session.started=true;
@@ -1211,14 +1315,14 @@ byId('configure').onclick=()=>{
   show('setup');
 };
 byId('onlineEnter').onclick=()=>{
-  startDirectory();
+  enterDirectory();
   refreshRanks();
   byId('roomStatus').textContent='';
   show('online');
 };
 byId('exitOnline').onclick=()=>{
   if(room){leaveMatch();return;}
-  stopDirectory();
+  exitDirectory();
   show('cover');
 };
 byId('createRoom').onclick=()=>openRoom('');
