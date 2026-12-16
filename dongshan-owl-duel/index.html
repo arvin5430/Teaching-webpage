@@ -144,14 +144,29 @@ main:has(#battle:not([hidden])) > header h1 {
   #battle .controls { margin-top: 4px; }
   #battle .controls button, main:has(#battle:not([hidden])) > header button { padding: 4px 10px; }
 }
+
+.splash-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }
+#online { max-width:540px; margin:auto; }
+#joinRoom { margin-block:14px; }
+#characters[data-online] #players { grid-template-columns:1fr; }
+#characters[data-online] #players .blue, #characters[data-online] .roster-caption p { display:none; }
+#battle[data-online] #boards { grid-template-columns:minmax(0,1fr); }
+#battle[data-online] .answers { grid-template-columns:repeat(2,minmax(0,1fr)); }
 </style>
 <section id="cover" class="splash" aria-label="東山四鷹單字對戰">
   <img class="splash-art" src="./dongshan-arena-cover.png" alt="" fetchpriority="high">
   <div class="splash-title"><p>彰化縣東山國小</p><h1>東山四鷹<span>單字對戰</span></h1></div>
-  <div class="splash-actions"><button id="enter" type="button" class="primary">開始對戰 <span aria-hidden="true">→</span></button></div>
+  <div class="splash-actions"><button id="onlineEnter" type="button" class="primary">連線對戰</button><button id="enter" type="button" class="primary">同機雙人 <span aria-hidden="true">→</span></button></div>
 </section>
 <main id="gameMain" hidden>
 <header><div><small>東山國小 · 英語練習</small><h1>東山四鷹<span>單字對戰</span></h1></div><button id="home" type="button">返回封面</button></header>
+<section id="online" class="lobby-panel" hidden>
+<h2>平板連線對戰</h2><p>兩位玩家各開一台平板。房主設定詞表和時間，另一位輸入房間碼。</p>
+<button id="createRoom" type="button" class="primary">建立房間</button>
+<form id="joinRoom"><label>房間碼<input id="roomCode" required maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+<label>我的角色 <select id="guestOwl"></select></label> <button id="joinButton">加入房間</button></form>
+<p id="roomStatus" role="status"></p><button id="exitOnline">返回封面</button>
+</section>
 <section id="setup" class="lobby">
   <section class="lobby-panel word-panel" aria-labelledby="wordHeading">
     <div class="panel-heading"><h2 id="wordHeading" tabindex="-1">選擇詞表</h2><button id="teacher" type="button">自訂詞表</button></div>
@@ -295,7 +310,7 @@ function owl(i) {
 }
 function show(screen) {
   byId('gameMain').hidden=screen==='cover';
-  ['cover','setup','characters','battle','result'].forEach(id=>byId(id).hidden=id!==screen);
+  ['cover','online','setup','characters','battle','result'].forEach(id=>byId(id).hidden=id!==screen);
   byId('home').hidden=screen!=='setup';
 }
 function renderPreview(player){
@@ -392,7 +407,8 @@ function begin(){
   byId('boards').innerHTML=game.players.map((player,p)=>'<article class="panel '+(p?'blue':'pink')+'"><div class="hero"><strong>玩家 '+(p+1)+' · '+names[player.owlIndex]+'</strong><span class="score">0 題答對</span></div><p class="player-clock"></p><h2 class="prompt"></h2><div class="answers"></div><p class="feedback" aria-live="polite"></p></article>').join('');
   const now=performance.now();
   game.players.forEach((_,p)=>nextQuestion(p,now));
-  interval=setInterval(tick,80);
+  interval=setInterval(()=>{tick(); publishMatch();},80);
+  publishMatch();
 }
 function nextQuestion(p,now){
   const player=game.players[p];
@@ -459,7 +475,7 @@ function answer(p,i,expected){
   if(game.players[p].nextAt!==null||(expected&&expected!==question)) return;
   const now=performance.now();
   if(now>=question.deadline){resolveQuestion(p,null,now);return;}
-  if(i<question.options.length) resolveQuestion(p,i,now);
+  if(i<question.options.length){resolveQuestion(p,i,now);publishMatch();}
 }
 function resolveQuestion(p,i,now){
   const player=game.players[p];
@@ -568,7 +584,7 @@ byId('players').onclick=event=>{
   button.parentElement.querySelectorAll('button').forEach(option=>option.setAttribute('aria-pressed',option===button));
 };
 document.addEventListener('keydown',event=>{
-  if(byId('battle').hidden||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
+  if(room||byId('battle').hidden||event.repeat||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey) return;
   keys.forEach((row,p)=>{
     const i=row.indexOf(event.key.toLowerCase());
     if(i>=0){event.preventDefault();answer(p,i);}
@@ -600,6 +616,7 @@ byId('enter').onclick=()=>{
   byId('wordHeading').focus();
 };
 byId('home').onclick=()=>{
+  closeRoom();
   show('cover');
   byId('enter').focus();
 };
@@ -615,8 +632,9 @@ byId('editSetup').onclick=()=>{
   byId('toRoster').focus();
 };
 byId('start').onclick=begin;
-byId('again').onclick=begin;
+byId('again').onclick=()=>room?leaveMatch():begin();
 byId('back').onclick=byId('quit').onclick=()=>{
+  if(room){leaveMatch();return;}
   clearInterval(interval);
   clearTimeout(resultTimer);
   show('characters');
@@ -654,6 +672,208 @@ byId('wordsForm').onsubmit=event=>{
   }catch{
     status.textContent='詞表已套用。此瀏覽器無法儲存，關閉頁面後需重新貼上。';
   }
+};
+// The room creator runs the existing match engine. The guest receives only their own question.
+let room=null;
+let peerLibrary;
+const roomAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function loadPeerLibrary(){
+  if(!peerLibrary) peerLibrary=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+    script.onload=resolve;
+    script.onerror=()=>{script.remove();reject(new Error('連線元件載入失敗。'));};
+    document.head.append(script);
+  }).catch(error=>{peerLibrary=null;throw error;});
+  return peerLibrary;
+}
+function closeRoom(){
+  const previous=room;
+  room=null;
+  if(!previous) return;
+  clearTimeout(previous.timeout);
+  clearInterval(interval);
+  clearTimeout(resultTimer);
+  previous.peer?.destroy();
+  selected[1]=previous.previousGuestOwl;
+  selectors();
+  delete byId('characters').dataset.online;
+  delete byId('battle').dataset.online;
+  byId('pause').hidden=false;
+  byId('again').hidden=false;
+  byId('quit').textContent='返回選角';
+  byId('back').textContent='返回選角';
+  byId('createRoom').disabled=false;
+  byId('joinButton').disabled=false;
+  game=null;
+}
+function leaveMatch(message='已離開房間，可以再建立或加入一場。'){
+  closeRoom();
+  show('online');
+  byId('roomStatus').textContent=message;
+}
+function linkRoom(session,connection){
+  session.connection=connection;
+  connection.on('open',()=>{
+    if(room!==session) return;
+    if(!session.host){
+      clearTimeout(session.timeout);
+      connection.send({type:'ready',owl:Number(byId('guestOwl').value)});
+      byId('roomStatus').textContent='已加入，等待房主開始比賽。';
+    }
+  });
+  connection.on('data',data=>{
+    if(room!==session||!data||typeof data!=='object') return;
+    if(session.host){
+      if(data.type==='ready'&&!session.ready&&Number.isInteger(data.owl)&&data.owl>=0&&data.owl<names.length){
+        session.ready=true;
+        clearTimeout(session.timeout);
+        selected[1]=data.owl;
+        selectors();
+        byId('characters').dataset.online='';
+        setupOnlineBattle();
+        show('setup');
+      }
+      if(data.type==='answer'&&game?.players[1].number===data.number&&Number.isInteger(data.index)&&data.index>=0&&data.index<4){
+        answer(1,data.index);
+        publishMatch();
+      }
+    }else if(data.type==='match'&&Array.isArray(data.players)&&data.players.length===2&&
+      data.players.every(player=>player&&Number.isInteger(player.owlIndex)&&player.owlIndex>=0&&player.owlIndex<names.length)&&Array.isArray(data.options)){
+      clearTimeout(session.timeout);
+      drawGuestMatch(session,data);
+    }
+  });
+  connection.on('close',()=>{if(room===session) leaveMatch('對手已離開或連線中斷，請重新配對。');});
+  connection.on('error',()=>{if(room===session) leaveMatch('無法建立對戰連線，請重新配對。');});
+}
+async function openRoom(code){
+  closeRoom();
+  const session={host:!code,previousGuestOwl:selected[1]};
+  room=session;
+  byId('createRoom').disabled=true;
+  byId('joinButton').disabled=true;
+  byId('roomStatus').textContent='正在連線…';
+  session.timeout=setTimeout(()=>{if(room===session) leaveMatch('連線等待逾時，請再試一次。');},20000);
+  try{
+    await loadPeerLibrary();
+    if(room!==session) return;
+    const roomCode=code||Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>roomAlphabet[n%roomAlphabet.length]).join('');
+    const peerId='dongshan-owl-duel-'+roomCode;
+    const peer=session.peer=session.host?new Peer(peerId):new Peer();
+    peer.on('open',()=>{
+      if(room!==session) return;
+      if(session.host){
+        clearTimeout(session.timeout);
+        byId('roomStatus').textContent='房間碼 '+roomCode+' · 等待對手加入';
+      }else linkRoom(session,peer.connect(peerId,{reliable:true,serialization:'json'}));
+    });
+    peer.on('connection',connection=>{
+      if(room!==session||!session.host||session.connection){connection.close();return;}
+      linkRoom(session,connection);
+      session.timeout=setTimeout(()=>{if(room===session&&!session.ready) leaveMatch('對手連線逾時，請重新建立房間。');},20000);
+    });
+    peer.on('error',()=>{
+      if(room===session) leaveMatch('無法連上房間。請確認房間碼與網路後再試。');
+    });
+  }catch{
+    if(room===session) leaveMatch('連線元件載入失敗，請確認網路後再試。');
+  }
+}
+function setupOnlineBattle(){
+  byId('battle').dataset.online='';
+  byId('pause').hidden=true;
+  byId('again').hidden=true;
+  byId('quit').textContent='離開房間';
+  byId('back').textContent='離開房間';
+}
+function publishMatch(){
+  if(!room?.host||!room.connection?.open||!game||byId('battle').hidden) return;
+  byId('boards').children[1].hidden=true;
+  const player=game.players[1];
+  const board=byId('boards').children[1];
+  const waiting=player.nextAt!==null;
+  const state={
+    type:'match', players:game.players.map(({owlIndex,hp,combo,score})=>({owlIndex,hp,combo,score})),
+    number:player.number,prompt:player.question.target[player.question.side],options:player.question.options,
+    clock:board.querySelector('.player-clock').textContent,feedback:board.querySelector('.feedback').textContent,
+    correct:waiting?player.question.options.indexOf(player.question.target[1-player.question.side]):-1,
+    wrong:Array.from(board.querySelectorAll('button')).findIndex(button=>button.classList.contains('wrong')),
+    waiting,ended:game.ended
+  };
+  const serialized=JSON.stringify(state);
+  if(serialized!==room.lastState){
+    room.connection.send(state);
+    room.lastState=serialized;
+  }
+}
+function drawGuestMatch(session,data){
+  if(!session.started){
+    session.started=true;
+    setupOnlineBattle();
+    show('battle');
+    byId('ko').hidden=true;
+    game={players:data.players};
+    renderArena();
+    byId('boards').innerHTML='<article class="panel blue"><div class="hero"><strong>我的答題區</strong><span class="score"></span></div><p class="player-clock"></p><h2 class="prompt"></h2><div class="answers"></div><p class="feedback" aria-live="polite"></p></article>';
+  }
+  const previous=game.players;
+  game.players=data.players;
+  updateArena();
+  const board=byId('boards').firstElementChild;
+  board.querySelector('.score').textContent=data.players[1].score+' 題答對';
+  board.querySelector('.player-clock').textContent=data.clock;
+  const feedback=board.querySelector('.feedback');
+  if(feedback.textContent!==data.feedback) feedback.textContent=data.feedback;
+  if(session.question!==data.number){
+    session.question=data.number;
+    session.submitted=false;
+    board.querySelector('.prompt').textContent=data.prompt;
+    board.querySelector('.answers').replaceChildren(...data.options.slice(0,4).map((word,index)=>{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=word;
+      button.onclick=()=>{
+        if(room!==session||session.submitted||!session.connection.open) return;
+        session.submitted=true;
+        board.querySelectorAll('button').forEach(option=>option.disabled=true);
+        session.connection.send({type:'answer',number:data.number,index});
+      };
+      return button;
+    }));
+  }
+  board.querySelectorAll('button').forEach((button,index)=>{
+    button.disabled=data.ended||data.waiting||session.submitted;
+    button.classList.toggle('correct',index===data.correct);
+    button.classList.toggle('wrong',index===data.wrong);
+  });
+  data.players.forEach((player,index)=>{
+    const damage=previous[1-index].hp-data.players[1-index].hp;
+    if(player.score>previous[index].score&&damage>0) animateHit(index,damage,damage>50);
+  });
+  if(data.ended&&!session.ended){
+    session.ended=true;
+    const winner=data.players[0].hp>0?0:1;
+    showKnockout(winner,false);
+    clearTimeout(resultTimer);
+    byId('ko').textContent=winner===1?'你贏了！':'對手獲勝！';
+  }
+}
+byId('onlineEnter').onclick=()=>{
+  byId('roomStatus').textContent='';
+  show('online');
+};
+byId('exitOnline').onclick=()=>{closeRoom();show('cover');};
+byId('createRoom').onclick=()=>openRoom('');
+byId('guestOwl').replaceChildren(...names.map((name,index)=>new Option(name+' · '+specialties[index],index)));
+byId('joinRoom').onsubmit=event=>{
+  event.preventDefault();
+  const code=byId('roomCode').value.trim().toUpperCase();
+  if(code.length!==8||[...code].some(character=>!roomAlphabet.includes(character))){
+    byId('roomStatus').textContent='請輸入完整的 8 碼房間碼。';
+    return;
+  }
+  openRoom(code);
 };
 selectors();
 lists();
