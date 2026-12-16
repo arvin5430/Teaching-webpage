@@ -161,9 +161,9 @@ main:has(#battle:not([hidden])) > header h1 {
 <main id="gameMain" hidden>
 <header><div><small>東山國小 · 英語練習</small><h1>東山四鷹<span>單字對戰</span></h1></div><button id="home" type="button">返回封面</button></header>
 <section id="online" class="lobby-panel" hidden>
-<h2>平板連線對戰</h2><p>兩位玩家各開一台平板。房主設定詞表和時間，另一位輸入房間碼。</p>
+<h2>平板連線對戰</h2><p>兩位玩家各開一台平板。房主設定詞表和時間，另一位輸入 8 位數 PIN 碼。</p>
 <button id="createRoom" type="button" class="primary">建立房間</button>
-<form id="joinRoom"><label>房間碼<input id="roomCode" required maxlength="8" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+<form id="joinRoom"><label>房間 PIN 碼<input id="roomCode" type="text" inputmode="numeric" required maxlength="8" placeholder="請輸入 8 位數字" autocomplete="off" spellcheck="false"></label>
 <label>我的角色 <select id="guestOwl"></select></label> <button id="joinButton">加入房間</button></form>
 <p id="roomStatus" role="status"></p><button id="exitOnline">返回封面</button>
 </section>
@@ -676,7 +676,14 @@ byId('wordsForm').onsubmit=event=>{
 // The room creator runs the existing match engine. The guest receives only their own question.
 let room=null;
 let peerLibrary;
-const roomAlphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function createRoomPin(){
+  const random=new Uint32Array(1);
+  // Use whole multiples of 100 million so every PIN has the same probability.
+  do {
+    crypto.getRandomValues(random);
+  } while(random[0]>=4200000000);
+  return String(random[0]%100000000).padStart(8,'0');
+}
 function loadPeerLibrary(){
   if(!peerLibrary) peerLibrary=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
@@ -758,14 +765,14 @@ async function openRoom(code){
   try{
     await loadPeerLibrary();
     if(room!==session) return;
-    const roomCode=code||Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>roomAlphabet[n%roomAlphabet.length]).join('');
+    const roomCode=code||createRoomPin();
     const peerId='dongshan-owl-duel-'+roomCode;
     const peer=session.peer=session.host?new Peer(peerId):new Peer();
     peer.on('open',()=>{
       if(room!==session) return;
       if(session.host){
         clearTimeout(session.timeout);
-        byId('roomStatus').textContent='房間碼 '+roomCode+' · 等待對手加入';
+        byId('roomStatus').textContent='房間 PIN 碼 '+roomCode+' · 等待對手加入';
       }else linkRoom(session,peer.connect(peerId,{reliable:true,serialization:'json'}));
     });
     peer.on('connection',connection=>{
@@ -774,7 +781,7 @@ async function openRoom(code){
       session.timeout=setTimeout(()=>{if(room===session&&!session.ready) leaveMatch('對手連線逾時，請重新建立房間。');},20000);
     });
     peer.on('error',()=>{
-      if(room===session) leaveMatch('無法連上房間。請確認房間碼與網路後再試。');
+      if(room===session) leaveMatch('無法連上房間。請確認 PIN 碼與網路後再試。');
     });
   }catch{
     if(room===session) leaveMatch('連線元件載入失敗，請確認網路後再試。');
@@ -868,9 +875,9 @@ byId('createRoom').onclick=()=>openRoom('');
 byId('guestOwl').replaceChildren(...names.map((name,index)=>new Option(name+' · '+specialties[index],index)));
 byId('joinRoom').onsubmit=event=>{
   event.preventDefault();
-  const code=byId('roomCode').value.trim().toUpperCase();
-  if(code.length!==8||[...code].some(character=>!roomAlphabet.includes(character))){
-    byId('roomStatus').textContent='請輸入完整的 8 碼房間碼。';
+  const code=byId('roomCode').value.normalize('NFKC').trim();
+  if(!/^[0-9]{8}$/.test(code)){
+    byId('roomStatus').textContent='PIN 碼必須是 8 位數字。';
     return;
   }
   openRoom(code);
