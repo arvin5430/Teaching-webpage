@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資訊時代的眼淚｜祐子老師的時光博物館</title>
+<meta name="description" content="30 個你可能不認識的復古科技物品，點擊圖片揭曉用途、知識與現在的替代科技。">
+<style>
+:root{color-scheme:light;--ink:#183b37;--forest:#173f39;--muted:#58716a;--cream:#faf8f1;--paper:#fff6e8;--accent:#dfa552;--line:#d8dfd4;--round:18px;font-family:system-ui,"Microsoft JhengHei","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);line-height:1.6}button,a{font:inherit}button{cursor:pointer}a{color:#195c51;text-underline-offset:.22em}button:focus-visible,a:focus-visible{outline:3px solid #c87118;outline-offset:4px}button[disabled]{opacity:.45;cursor:not-allowed}a:hover{text-decoration:underline}
+.wrap{max-width:1180px;margin:auto;padding:0 clamp(18px,4vw,54px)}header{background:var(--forest);color:var(--paper);border-bottom:6px solid var(--accent)}header .wrap{padding-top:1.4rem;padding-bottom:2.5rem}.top{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap}.top a{color:#fff2c7}.brand{font-size:.85rem;letter-spacing:.13em;font-weight:700;color:#d8d9bc}.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,29%);gap:1.6rem;align-items:center;margin-top:1.4rem}.hero h1{font-size:clamp(2rem,4.9vw,3.65rem);line-height:1.2;margin:.25rem 0 .6rem;letter-spacing:.015em}.hero p{margin:.35rem 0;color:#ecdcc3}.eyebrow{font-weight:750;letter-spacing:.15em;color:#f6ca75;font-size:.82rem}.hero art{display:block}.hero-illustration{width:100%;max-width:250px;aspect-ratio:1;object-fit:contain;display:block;margin:auto;border-radius:20px;border:4px solid #f3cc81;box-shadow:8px 8px 0 #0d2925}.download{display:inline-block;background:#f1c36d;color:#19382f;font-weight:750;border-radius:100px;padding:.58rem 1rem;text-decoration:none;white-space:nowrap}
+main{padding:1.5rem 0 3rem}.intro{display:flex;align-items:center;gap:1rem;justify-content:space-between;flex-wrap:wrap;margin:.8rem 0 1.1rem}.intro h2{margin:0;font-size:1.4rem}.intro p{font-size:.95rem;margin:.1rem 0;color:var(--muted)}.filters{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1.2rem}.filter{border:1px solid #b9c8bc;color:var(--ink);background:#fff;padding:.55rem .85rem;border-radius:100px;font-weight:650;white-space:nowrap}.filter[aria-pressed="true"]{background:var(--forest);color:#fff;border-color:var(--forest)}.filter:hover{border-color:var(--forest)}
+.stage{border:1px solid #cbd9cd;border-radius:24px;overflow:hidden;background:#fff;box-shadow:0 12px 35px #173f3910}.stage-head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:1rem 1.35rem;border-bottom:1px solid var(--line);flex-wrap:wrap}.badge{display:inline-flex;align-items:center;gap:.45rem;font-weight:750;font-size:.9rem}.badge:before{content:"";width:.7em;height:.7em;background:var(--group-color,#dfa552);border:1px solid #173f3933;border-radius:50%}.progress-info{color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}.progress-track{height:4px;background:#e7eee7}.progress-bar{height:100%;background:var(--forest);width:0;transition:width .25s}
+.card-space{perspective:1500px;padding:clamp(14px,2.6vw,32px)}.card{display:grid;transform-style:preserve-3d;transition:transform .46s cubic-bezier(.2,.7,.25,1);min-height:430px}.card.flipped{transform:rotateY(180deg)}.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;min-width:0;border-radius:var(--round);overflow:hidden;border:1px solid #dfd4bf;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);align-items:stretch;background:var(--paper)}
+.front{cursor:pointer}.front:focus-within{outline:3px solid #c87118;outline-offset:4px}.back{transform:rotateY(180deg);background:#f3f7f1;border-color:#cbd9cd}.face[aria-hidden="true"]{pointer-events:none}.image-panel{position:relative;display:grid;place-items:center;background:#f6eddd;padding:1rem;min-width:0}.image-panel img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;max-width:400px;border-radius:10px}.front .image-panel img{max-height:100%;object-fit:contain}.face-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:.5rem;padding:clamp(18px,3vw,44px)}.face-copy h2{font-size:clamp(1.7rem,3vw,2.6rem);margin:0;line-height:1.25}.face-copy p{margin:.25rem 0;color:var(--muted);font-size:clamp(1rem,1.5vw,1.15rem)}.face-copy .kicker{font-size:.8rem;color:#835723;font-weight:800;letter-spacing:.13em}.primary{border:0;border-radius:10px;background:var(--forest);color:white;font-weight:750;padding:.75rem 1.2rem;margin-top:.8rem}.primary:hover{background:#226656}.back .face-copy{justify-content:flex-start;gap:.5rem;padding-top:1.5rem;padding-bottom:1.5rem}.back h2{font-size:clamp(1.55rem,2.8vw,2.35rem);overflow-wrap:anywhere}.facts{display:grid;gap:.65rem;margin:.4rem 0;width:100%}.facts div{border-top:1px solid #c5d5c9;padding:.55rem 0 0}.facts dt{color:#1f6657;font-weight:800;font-size:.84rem;letter-spacing:.05em}.facts dd{margin:.1rem 0 0;white-space:pre-line;font-size:clamp(1rem,1.5vw,1.1rem);line-height:1.55}.source{font-size:.83rem;color:#58716a;overflow-wrap:anywhere}.controls{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 clamp(14px,2.6vw,32px) 1.5rem}.control{border:1px solid #b8c9bd;background:white;color:var(--ink);border-radius:10px;font-weight:700;padding:.6rem 1rem}.control:hover{background:#edf3ed}.control.next{background:var(--forest);color:white;border-color:var(--forest)}.control.next:hover{background:#226656}.mid{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+#status{font-size:.875rem;color:var(--muted);min-height:1.3rem}.notes{margin:1.8rem 0;border-top:1px solid #cbd7cc;padding-top:1.3rem;display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}.notes h3{margin:0 0 .3rem}.notes p{margin:0;color:var(--muted)}footer{background:#edf0e8;padding:1.2rem 0;font-size:.9rem;color:#567069}footer .wrap{display:flex;justify-content:space-between;gap:.8rem;flex-wrap:wrap}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.stage:fullscreen{overflow:auto;border-radius:0;padding-top:1rem;background:#f4f6f0}.stage:fullscreen .card-space{max-width:1250px;margin:auto}.stage:fullscreen .stage-head,.stage:fullscreen .controls{max-width:1250px;margin:auto}
+@media(max-width:740px){.hero{grid-template-columns:1fr;gap:.6rem}.hero-illustration{display:none}.card{min-height:0}.face{grid-template-columns:1fr;align-content:start}.image-panel{padding:.7rem}.image-panel img{max-width:280px}.front .face-copy{align-items:center;text-align:center;padding:1.2rem}.back .image-panel img{max-width:160px}.back .face-copy{padding:1rem 1.2rem 1.4rem}.controls{justify-content:space-between;gap:8px}.mid{order:3;width:100%}.notes{grid-template-columns:1fr}.stage-head{padding:.7rem 1rem}.filter{padding:.45rem .75rem;font-size:.9rem}}
+@media(prefers-reduced-motion:reduce){.card,.progress-bar{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="top"><div class="brand">東山國小　／　祐子老師</div><a href="../">← 返回分年級教學資源</a><a class="download" href="retro-tech.pptx" download="祐子老師_資訊時代的眼淚_互動翻牌簡報.pptx">↓ 下載 PowerPoint</a></div>
+<div class="hero"><div><div class="eyebrow">資訊素養教材　RETRO TECH MUSEUM</div><h1>資訊時代的眼淚</h1><p>你認得這些科技嗎？走進時光博物館，探索 30 樣陪伴過大人們的科技。</p><p>先猜名稱與用途，再翻牌看看答案。</p></div><img class="hero-illustration" src="images/06.webp" width="250" height="250" alt="復古映像管電腦螢幕示意"></div>
+</div></header>
+<main class="wrap">
+<section aria-labelledby="explore-title">
+<div class="intro"><div><h2 id="explore-title">選擇展區</h2><p>全班一起看圖討論，或選一個展區自主學習。</p></div><div id="status" aria-live="polite"></div></div>
+<div class="filters" id="filters" aria-label="選擇科技展區"></div>
+<div class="stage" id="stage">
+<div class="stage-head"><span class="badge" id="badge">儲存設備</span><span class="progress-info" id="progressText">第 1 / 30 題</span></div>
+<div class="progress-track" aria-hidden="true"><div class="progress-bar" id="progressBar"></div></div>
+<div class="card-space"><div class="card" id="card">
+<section class="face front" id="front" aria-label="猜謎正面" aria-hidden="false">
+<div class="image-panel"><img id="frontImage" src="images/01.webp" width="400" height="400" alt="待猜的復古科技圖像"></div>
+<div class="face-copy"><div class="kicker">觀察外型、找出線索</div><h2>這是什麼？</h2><p>它可能是用來做什麼的？你在哪裡看過它？</p><button class="primary" type="button" id="reveal">↻ 翻牌揭曉答案</button></div>
+</section>
+<section class="face back" id="back" aria-label="解答背面" aria-hidden="true" inert>
+<div class="image-panel"><img id="backImage" src="images/01.webp" width="400" height="400" alt=""></div>
+<div class="face-copy"><div class="kicker">答案揭曉</div><h2 id="answerTitle"></h2><dl class="facts"><div><dt>以前怎麼用</dt><dd id="answerUse"></dd></div><div><dt>有趣小知識</dt><dd id="answerFact"></dd></div><div><dt>現在常用</dt><dd id="answerNow"></dd></div></dl><a class="source" id="answerSource" target="_blank" rel="noopener noreferrer" hidden>延伸閱讀 ↗</a><button class="control" type="button" id="hide">↻ 翻回圖片</button></div>
+</section>
+</div></div>
+<div class="controls"><button class="control" type="button" id="prev">‹ 上一題</button><div class="mid"><button class="control" type="button" id="restart">重新瀏覽</button><button class="control" type="button" id="fullscreen">全螢幕投影</button></div><button class="control next" type="button" id="next">下一題 ›</button></div>
+</div>
+</section>
+<div class="notes"><section><h3>教師帶領建議</h3><p>每題先觀察 10 秒，請學生說出一項外觀線索，再猜名稱或用途。一節課可選三個展區，共 15 題。</p></section><section><h3>最後的思考任務</h3><p>20 年後，今天哪一樣科技也可能成為「時代的眼淚」？回家問家人曾用過什麼老科技。</p></section></div>
+</main>
+<footer><div class="wrap"><span>祐子老師的資訊課　｜　AI 教學示意圖片，非原始實物照片或軟體截圖</span><a href="../#retro-tech">返回教學資源</a></div></footer>
+<noscript><p class="wrap">請啟用 JavaScript 才能使用翻牌；也可直接<a href="retro-tech.pptx">下載簡報</a>。</p></noscript>
+<script src="data.js"></script>
+<script>
+'use strict';
+const GROUPS=['全部展區','儲存設備','電腦與周邊設備','網路發展','通訊與社群','早期通訊設備','數位娛樂與影音'];
+const COLORS=['#dfa552','#e7b94f','#89cbb2','#8ebceb','#e7a3ad','#d0afe7','#f1ab73'];
+const $=id=>document.getElementById(id),card=$('card'),front=$('front'),back=$('back'),stage=$('stage');
+let group=0,index=0,flipped=false,list=ITEMS,visited=new Set();
+for(let g=0;g<GROUPS.length;g++){
+ const b=document.createElement('button');b.type='button';b.className='filter';b.textContent=GROUPS[g]+(g===0?' 30':' 5');b.dataset.group=String(g);b.setAttribute('aria-pressed',String(g===0));b.addEventListener('click',()=>{group=g;index=0;list=g?ITEMS.filter(x=>x.group===g):ITEMS;render()});$('filters').appendChild(b)
+}
+function flip(value,moveFocus=false){
+ flipped=value;card.classList.toggle('flipped',value);front.setAttribute('aria-hidden',String(value));back.setAttribute('aria-hidden',String(!value));front.inert=value;back.inert=!value;
+ if(value){visited.add(list[index].id);$('status').textContent='已揭曉 '+visited.size+' / 30 項科技'}
+ if(moveFocus){(value?$('hide'):$('reveal')).focus({preventScroll:true})}
+}
+function render(){
+ const x=list[index];flip(false);$('badge').textContent=GROUPS[x.group];stage.style.setProperty('--group-color',COLORS[x.group]);$('progressText').textContent='第 '+(index+1)+' / '+list.length+' 題　•　總題號 '+String(x.id).padStart(2,'0');$('progressBar').style.width=((index+1)/list.length*100)+'%';
+ $('frontImage').src=x.image;$('backImage').src=x.image;$('backImage').alt=x.title+'示意圖片';$('answerTitle').textContent=x.title;$('answerUse').textContent=x.use;$('answerFact').textContent=x.fact;$('answerNow').textContent=x.now;
+ let source=$('answerSource');source.hidden=!x.source;if(x.source)source.href=x.source;else source.removeAttribute('href');
+ $('prev').disabled=index===0;$('next').disabled=index===list.length-1;$('next').textContent=index===list.length-1?'本展區已完成':'下一題 ›';
+ for(const b of $('filters').children)b.setAttribute('aria-pressed',String(Number(b.dataset.group)===group));
+ $('status').textContent='已揭曉 '+visited.size+' / 30 項科技';
+ if(index+1<list.length){let img=new Image();img.src=list[index+1].image;}
+}
+function move(n){let k=index+n;if(k>=0&&k<list.length){index=k;render()}}
+front.addEventListener('click',()=>flip(true,true));
+$('hide').addEventListener('click',()=>flip(false,true));$('prev').addEventListener('click',()=>move(-1));$('next').addEventListener('click',()=>move(1));$('restart').addEventListener('click',()=>{index=0;visited.clear();render()});
+$('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen();}catch(e){$('status').textContent='此瀏覽器不支援全螢幕，仍可正常翻牌。'}});
+document.addEventListener('fullscreenchange',()=>{$('fullscreen').textContent=document.fullscreenElement?'離開全螢幕':'全螢幕投影'});
+if(!stage.requestFullscreen)$('fullscreen').hidden=true;
+document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches('input,textarea,select,a'))return;if(e.key==='ArrowLeft'){e.preventDefault();move(-1)}else if(e.key==='ArrowRight'){e.preventDefault();move(1)}else if(e.code==='Space'&&!e.target.matches('button')){e.preventDefault();flip(!flipped)}});
+render();
+</script>
+</body></html>
