@@ -1,23 +1,27 @@
-<!doctype html>
-<html lang="zh-Hant">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>祐子教學網站</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #fef3c7; color: #1f2937; font-family: system-ui, "Microsoft JhengHei", sans-serif; }
-    main { max-width: 48rem; padding: 2rem 1.5rem; text-align: center; }
-    h1 { font-size: clamp(2rem, 7vw, 3rem); margin: 0 0 1rem; }
-    p { font-size: 1.2rem; line-height: 1.6; }
-    a { display: inline-block; margin-top: 1rem; border-radius: 2rem; padding: .85rem 1.5rem; background: #f59e0b; color: #242017; font-weight: 700; }
-    a:focus-visible { outline: 3px solid #242017; outline-offset: 3px; }
-  </style>
-</head>
-<body>
-  <main>
-    <h1>開始你的學習旅程</h1>
-    <p>探索豐富的線上課程，隨時隨地提升自己</p>
-    <a href="./classroom/">分年級課程與班級宣導</a>
-  </main>
-</body>
-</html>
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>祐子老師的教學站｜東山國小</title><style>*{box-sizing:border-box}
+:root{--ink:#172c48;--blue:#2458bc;--paper:#f4f6fa;--line:#cbd5e2}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.65 system-ui,"Microsoft JhengHei",sans-serif}
+.wrap,main,.bar{width:min(1120px,92%);margin-inline:auto}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:66px;gap:1rem}
+.brand{font-weight:850;color:var(--ink);text-decoration:none}.brand b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:9px;background:#254fba;color:white;margin-right:.6em}
+.bar span{font-size:.9rem;color:#50647b}
+.hero{background-color:#183657;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:26px 26px;color:white;border-radius:24px;padding:clamp(24px,5vw,60px);display:flex;align-items:center;justify-content:space-between;gap:1rem;overflow:hidden}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.15rem,5vw,3.75rem);line-height:1.22;letter-spacing:.02em}.hero p{color:#d8e8fa;margin-top:.75rem}
+a{color:var(--blue);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid #d88200;outline-offset:3px}
+.monitor{background:#bcebd7;padding:13px 23px;border:8px solid #8aa6c7;border-bottom-width:14px;border-radius:14px;box-shadow:0 9px 0 -3px #0d243e;transform:rotate(3deg);flex:none}
+.owl{display:grid;grid-template-columns:repeat(12,1fr);width:clamp(90px,11vw,148px);aspect-ratio:12/10}.owl i{background:var(--pixel)}
+.btn,footer a{display:inline-block;border-radius:9px;background:var(--blue);color:white;padding:.65rem 1rem;text-decoration:none;font-weight:750}
+.btn{margin-top:1.3rem;background:#f8ca64;color:#152c47}.btn:hover,footer a:hover{filter:brightness(.92)}
+section{margin:2rem 0}h2{font-size:1.55rem}.grid,.grades{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.grade,article{background:white;border:1px solid var(--line);border-radius:16px;padding:1.3rem}
+.grade{display:flex;gap:1rem;align-items:center;color:inherit;text-decoration:none;transition:box-shadow .15s}.grade:hover{box-shadow:0 3px 0 #9eb4ce}.grade strong,.grade small{display:block}.grade small{font-size:.87rem;color:#52657b}
+.icon{border-radius:12px;display:grid;place-items:center;width:44px;height:48px;background:#e4edff;color:#345bb2;font-weight:850;font-size:1.45rem;flex:none}.grade:nth-child(3n + 2) .icon{background:#def1e7;color:#216858}.grade:nth-child(3n) .icon{background:#fff0cc;color:#885418}
+.grades{margin-top:1rem}.notice{display:flex;justify-content:space-between;align-items:center;gap:1rem;border-left:5px solid #de9c37;background:#fff3d7;padding:1.2rem 1.5rem;border-radius:12px;text-decoration:none;color:#4f390f}.notice:hover{text-decoration:underline}
+.end{font-size:.9rem;padding:1rem 0 2rem}.end a{color:#415772}
+@media(max-width:800px){.grid,.grades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.grid,.grades{grid-template-columns:1fr}.hero{border-radius:16px}.monitor{padding:6px 9px;border-width:5px}.owl{width:56px}.bar{min-height:56px}.bar span{font-size:.78rem}.grade{padding:.85rem 1rem}.hero p{font-size:.92rem}}</style></head><body><div class="bar"><a class="brand" href="./"><b aria-hidden="true">祐</b>祐子老師的教學站</a><span>彰化縣員林市東山國小</span></div><main><header class="hero"><div><h1>東山數位教室</h1><p>從動手操作到合作創作，選擇年級開始今天的課。</p><a class="btn" href="./classroom/">瀏覽全部教材 →</a></div><div class="monitor" aria-hidden="true"><div class="owl"><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#162940"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#234766"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#162940"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#f1a734"></i><i style="--pixel:#f1a734"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#fff7d8"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#f1a734"></i><i style="--pixel:#f1a734"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#234766"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#759ab6"></i><i style="--pixel:#234766"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#f1a734"></i><i style="--pixel:#f1a734"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:#f1a734"></i><i style="--pixel:#f1a734"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i><i style="--pixel:transparent"></i></div></div></header><section><h2>選擇年級</h2><div class="grades"><a class="grade" href="./classroom/#unit0"><span class="icon" aria-hidden="true">1</span><span><strong>一年級</strong><small>看圖、移動與口說</small></span></a>
+<a class="grade" href="./classroom/#unit1"><span class="icon" aria-hidden="true">2</span><span><strong>二年級</strong><small>依照規則動手做</small></span></a>
+<a class="grade" href="./classroom/#unit2"><span class="icon" aria-hidden="true">3</span><span><strong>三年級</strong><small>從操作電腦到讀懂故事</small></span></a>
+<a class="grade" href="./classroom/#unit3"><span class="icon" aria-hidden="true">4</span><span><strong>四年級</strong><small>從找線索到表達想法</small></span></a>
+<a class="grade" href="./classroom/#unit4"><span class="icon" aria-hidden="true">5</span><span><strong>五年級</strong><small>設計作品，說明選擇</small></span></a>
+<a class="grade" href="./classroom/#unit5"><span class="icon" aria-hidden="true">6</span><span><strong>六年級</strong><small>合作探究與驗證</small></span></a></div></section><section><a class="notice" href="./classroom/#unit6"><span><strong>班級宣導</strong><br>晨會、班會與課前討論</span><b aria-hidden="true">→</b></a></section></main></body></html>
